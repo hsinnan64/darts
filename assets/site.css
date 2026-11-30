@@ -214,6 +214,7 @@ li {
     letter-spacing: 0.03em;
     color: #f8fafc;
     text-shadow: none;
+    white-space: nowrap;
 }
 .brand-title .accent {
     color: #22d3ee;
@@ -223,6 +224,7 @@ li {
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
 }
 .dash-link {
     display: inline-flex;
@@ -239,6 +241,8 @@ li {
     font-size: 12px;
     font-weight: 800;
     text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.15s ease;
 }
 .dash-link:hover {
@@ -246,6 +250,8 @@ li {
 }
 .lang-switch {
     display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    flex-shrink: 0;
     align-items: center;
     gap: 2px !important;
     height: 36px;
@@ -265,8 +271,20 @@ li {
     color: #94a3b8 !important;
     font-size: 11px !important;
     font-weight: 900 !important;
+    white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
     transition: all 0.15s ease;
+}
+@media (max-width: 639px) {
+    .top-bar {
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+    }
+    .top-right {
+        width: 100%;
+        justify-content: space-between;
+    }
 }
 .lang-switch button:hover {
     color: #ffffff !important;
