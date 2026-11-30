@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<!-- 版權所有 © 2026 葉信男 YEH HSIN NAN．保留一切權利 / Copyright © 2026 YEH HSIN NAN. All Rights Reserved. -->
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>DARTS 實戰戰術儀表板</title>
+  <script src="assets/lang.js"></script>
+  <script src="assets/copyright.js"></script>
+  <script src="assets/footer.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config={darkMode:"class",theme:{extend:{colors:{bgDeep:"#090d16",cardDark:"#111827",cardElevated:"#182235",elecCyan:"#22d3ee",brightAmber:"#f59e0b",neonGreen:"#10b981",alertRed:"#ef4444"},fontFamily:{sans:["Inter","Noto Sans TC","system-ui","sans-serif"]}}}};</script>
+
+  <style>
+        * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
+      scroll-behavior: smooth;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+        ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f2937;
+      border-radius: 9999px;
+    }
+
+        .pb-mobile-nav {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+    }
+    @media (min-width: 768px) {
+      .pb-mobile-nav {
+        padding-bottom: 2.5rem;
+      }
+    }
+    .nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+        .tap-btn {
+      min-height: 44px;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.96);
+    }
+    .tap-btn-sm {
+      min-height: 36px;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+    }
+    .tap-btn-sm:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(34, 211, 238, 0); }
+    }
+    .active-slot-ring {
+      animation: pulseRing 1.8s infinite;
+    }
+
+    @keyframes glowCheckout {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 18px 2px rgba(16, 185, 129, 0.35); }
+    }
+    .checkout-glow {
+      animation: glowCheckout 2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-bgDeep text-slate-100 antialiased overflow-x-hidden">
+
+        <header class="sticky top-0 z-40 bg-bgDeep/95 backdrop-blur-xl border-b border-slate-800/90">
+    <div class="w-full max-w-[1200px] mx-auto px-3.5 md:px-6 py-2.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/25 via-amber-500/15 to-emerald-500/20 border border-cyan-400/40 flex items-center justify-center shadow-inner">
+            <span class="text-lg leading-none">🎯</span>
+          </div>
+          <div>
+            <h1 class="text-sm md:text-base font-black tracking-wide text-white leading-tight">
+              DARTS <span class="text-elecCyan" data-i18n="brand.sub">實戰戰術儀表板</span>
+            </h1>
+            <p id="header-subtitle" class="text-[11px] text-slate-400 font-medium leading-tight mt-0.5">501</p>
+          </div>
+        </div>
+
+                <nav class="hidden md:flex items-center gap-1.5 bg-cardDark p-1 rounded-2xl border border-slate-800">
+          <button id="dnav-countup" type="button" onclick="switchTab('countup')" class="tap-btn-sm px-4 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 text-slate-400 border border-transparent hover:text-slate-200">
+            <span>🎯</span> Count-Up
+          </button>
+          <button id="dnav-x01" type="button" onclick="switchTab('x01')" class="tap-btn-sm px-4 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 bg-cyan-500/15 text-elecCyan border border-cyan-500/40">
+            <span>🔢</span> <span data-i18n="tab.x01">01 賽制</span>
+          </button>
+          <button id="dnav-cricket" type="button" onclick="switchTab('cricket')" class="tap-btn-sm px-4 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 text-slate-400 border border-transparent hover:text-slate-200">
+            <span>🦗</span> Cricket
+          </button>
+        </nav>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+          <a href="index.html" class="tap-btn-sm px-2.5 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-extrabold text-elecCyan flex items-center gap-1.5">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 17L12 7L19 12" />
+              <circle cx="5" cy="17" r="2.2" fill="#22d3ee" />
+              <circle cx="12" cy="7" r="2.2" fill="#f59e0b" />
+              <circle cx="19" cy="12" r="2.2" fill="#10b981" />
+            </svg>
+            <span class="hidden sm:inline" data-i18n="nav.back">投擲骨架分析</span>
+            <span class="sm:hidden" data-i18n="nav.backShort">分析</span>
+          </a>
+          <div id="dash-lang-switch" class="flex items-center gap-0.5 bg-cardDark p-0.5 rounded-xl border border-slate-700"></div>
+        </div>
+      </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-cardDark/90 p-1.5 rounded-2xl border border-slate-800/90">
+        <div class="grid grid-cols-3 gap-1.5 w-full sm:w-auto sm:min-w-[300px]">
+          <button id="sys-btn-dl80" type="button" onclick="setRatingSystem('dl80')" class="tap-btn-sm px-2.5 py-1.5 rounded-xl text-xs font-black transition-all bg-elecCyan text-slate-950 shadow-md shadow-cyan-500/20">
+            DL 80%
+          </button>
+          <button id="sys-btn-dl100" type="button" onclick="setRatingSystem('dl100')" class="tap-btn-sm px-2.5 py-1.5 rounded-xl text-xs font-black transition-all bg-bgDeep text-slate-400 border border-slate-800 hover:text-slate-200">
+            DL 100%
+          </button>
+          <button id="sys-btn-phoenix" type="button" onclick="setRatingSystem('phoenix')" class="tap-btn-sm px-2.5 py-1.5 rounded-xl text-xs font-black transition-all bg-bgDeep text-slate-400 border border-slate-800 hover:text-slate-200">
+            PHOENIX
+          </button>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <span id="rating-sys-desc" class="hidden">DARTSLIVE 官方 80% STATS</span>
+          <div class="grid grid-cols-2 gap-1.5 w-full sm:w-auto">
+            <button type="button" onclick="openCheckoutModal()" class="tap-btn-sm px-3 py-1.5 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700 hover:border-emerald-400/50 text-xs font-extrabold text-emerald-300 flex items-center justify-center gap-1.5">
+              <span>🎯</span>
+              <span data-i18n="nav.checkout">結鏢表</span>
+            </button>
+            <button type="button" onclick="openRatingModal()" class="tap-btn-sm px-3 py-1.5 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700 hover:border-elecCyan/50 text-xs font-extrabold text-slate-200 flex items-center justify-center gap-1.5">
+              <span>📊</span>
+              <span data-i18n="nav.rating">官方等級表</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+        <main class="w-full max-w-[1200px] mx-auto px-3.5 md:px-6 pt-4 pb-mobile-nav">
+
+                <section id="tab-countup" class="hidden animate-fade-up">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-start">
+
+                <div class="md:col-span-5 space-y-3.5">
+
+                    <div class="bg-cardDark rounded-2xl border border-slate-800/90 p-2 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-400 pl-2 whitespace-nowrap">目標分數</span>
+            <div id="cu-target-pills" class="flex items-center gap-1.5 flex-1 justify-end"></div>
+          </div>
+
+                    <div class="bg-cardDark rounded-2xl border border-slate-800/90 p-4 md:p-5 shadow-xl relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex items-end justify-between gap-2 relative z-10">
+              <div>
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                  目前總分
+                  <span id="cu-round-badge" class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-elecCyan text-[10px] font-extrabold">已完成 0 / 8</span>
+                </div>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="cu-total" class="text-5xl md:text-6xl font-black tracking-tight text-white tabular-nums leading-none">0</span>
+                  <span class="text-sm font-bold text-slate-500 tabular-nums">/ <span id="cu-target-text">1000</span></span>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] text-slate-400 font-medium">距離目標還差</div>
+                <div id="cu-remaining" class="text-2xl md:text-3xl font-black text-brightAmber tabular-nums leading-tight mt-0.5">1000</div>
+              </div>
+            </div>
+
+                        <div class="mt-4 w-full h-2.5 bg-bgDeep rounded-full overflow-hidden border border-slate-800">
+              <div id="cu-progress-bar" class="h-full bg-gradient-to-r from-elecCyan to-neonGreen rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+
+                        <div class="grid grid-cols-3 gap-2 mt-4">
+              <div class="bg-bgDeep/90 rounded-xl p-2.5 border border-slate-800/90">
+                <div id="cu-stat-label" class="text-[10px] text-slate-400 font-semibold">均分 (PPR)</div>
+                <div id="cu-ppr" class="text-lg font-black text-elecCyan tabular-nums mt-0.5">0.0</div>
+                <div id="cu-ppd-sub" class="text-[10px] text-slate-500 tabular-nums">PPD 0.00</div>
+              </div>
+              <div class="bg-bgDeep/90 rounded-xl p-2.5 border border-slate-800/90">
+                <div class="text-[10px] text-slate-400 font-semibold">剩餘局均需求</div>
+                <div id="cu-req-avg" class="text-lg font-black text-brightAmber tabular-nums mt-0.5">125.0</div>
+                <div class="text-[10px] text-slate-500">破關目標</div>
+              </div>
+              <div class="bg-bgDeep/90 rounded-xl p-2.5 border border-slate-800/90">
+                <div class="text-[10px] text-slate-400 font-semibold flex items-center justify-between">
+                  <span>等級</span>
+                  <span class="px-1 rounded bg-slate-800 text-[9px] text-amber-300 font-bold">參考</span>
+                </div>
+                <div id="cu-rating" class="text-lg font-black text-neonGreen tabular-nums mt-0.5">--</div>
+                <div id="cu-flight" class="text-[10px] font-bold text-slate-400">--</div>
+              </div>
+            </div>
+
+                        <div id="cu-advice-banner" class="mt-3.5 rounded-xl px-3.5 py-3 border text-xs font-semibold leading-relaxed flex items-start gap-2.5 bg-cyan-500/10 border-cyan-500/30 text-cyan-200">
+              <span id="cu-advice-icon" class="text-base shrink-0 leading-none mt-0.5">⚡</span>
+              <span id="cu-advice-text">開局穩住節奏！目標 1000 分需維持局均 125.0 分。</span>
+            </div>
+          </div>
+
+                    <div class="bg-cardDark rounded-2xl border border-slate-800/90 p-3.5">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-extrabold text-slate-200">8 回合明細 <span class="text-[11px] font-normal text-slate-400">(點擊回合可直接修改)</span></span>
+              <span id="cu-active-hint" class="text-xs font-extrabold text-elecCyan">輸入中：R1</span>
+            </div>
+            <div id="cu-rounds-grid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+
+                <div class="md:col-span-7 space-y-3.5">
+          <div class="bg-cardDark rounded-2xl border border-slate-800/90 p-4 md:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-extrabold text-white">⚡ 快速分數鍵盤</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">點選常用分數即刻填入目前回合並自動跳下一局</p>
+            </div>
+
+                        <div id="cu-quick-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5"></div>
+
+                        <div class="pt-3 border-t border-slate-800/90 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-300">自訂精確分數 (0–180)</span>
+                <span class="text-[11px] text-slate-500">支援鍵盤 Enter 送出</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="adjustCuCustom(-5)" class="tap-btn w-12 rounded-xl bg-bgDeep border border-slate-700 hover:border-slate-500 text-slate-200 font-extrabold text-sm shrink-0">-5</button>
+                <button type="button" onclick="adjustCuCustom(-1)" class="tap-btn w-11 rounded-xl bg-bgDeep border border-slate-700 hover:border-slate-500 text-slate-200 font-extrabold text-base shrink-0">-</button>
+                <input
+                  id="cu-custom-input"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="180"
+                  placeholder="輸入分數"
+                  class="w-full h-12 rounded-xl bg-bgDeep border border-slate-700 focus:border-elecCyan focus:outline-none text-center text-xl font-black text-white tabular-nums"
+                />
+                <button type="button" onclick="adjustCuCustom(1)" class="tap-btn w-11 rounded-xl bg-bgDeep border border-slate-700 hover:border-slate-500 text-slate-200 font-extrabold text-base shrink-0">+</button>
+                <button type="button" onclick="adjustCuCustom(5)" class="tap-btn w-12 rounded-xl bg-bgDeep border border-slate-700 hover:border-slate-500 text-slate-200 font-extrabold text-sm shrink-0">+5</button>
+              </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button type="button" onclick="submitCuCustom()" class="tap-btn h-12 rounded-xl bg-elecCyan hover:bg-cyan-300 text-slate-950 font-black text-sm shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-1.5">
+                  <span>↵</span> 填入本局
+                </button>
+                <button type="button" onclick="undoCountUp()" class="tap-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center gap-1.5">
+                  <span>↩</span> 復原 (Undo)
+                </button>
+                <button type="button" onclick="requestResetCountUp()" class="tap-btn h-12 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 font-bold text-sm flex items-center justify-center gap-1.5">
+                  <span>↺</span> 重開一局
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+                <section id="tab-x01" class="animate-fade-up">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-start">
+
+                <div class="md:col-span-5 space-y-3.5">
+
+                    <div class="bg-cardDark rounded-2xl border border-slate-800/90 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-400 pl-1">賽制</span>
+              <div id="x01-type-pills" class="flex items-center gap-1.5"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+              <span class="text-[11px] font-bold text-slate-400 pl-1">結鏢</span>
+              <div id="x01-rule-pills" class="flex items-center gap-1.5 flex-wrap justify-end"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+              <span class="text-[11px] font-bold text-slate-400 pl-1">紅心</span>
+              <div id="x01-bull-pills" class="flex items-center gap-1.5"></div>
+            </div>
+          </div>
+
+                    <div class="bg-cardDark rounded-2xl border border-slate-800/90 p-4 md:p-5 shadow-xl relative overflow-hidden">
+            <div class="absolute -top-14 -left-14 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                        <div class="flex items-center justify-between gap-2 relative z-10">
+              <span id="x01-game-label" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-extrabold">501 · MASTER · FAT</span>
+              <span id="x01-round-status" class="text-xs font-extrabold text-slate-300 tabular-nums">R1 / 15 · 0 鏢</span>
+            </div>
+
+                        <div class="my-4 text-center relative z-10">
+              <div id="x01-remaining" class="text-7xl md:text-8xl font-black tracking-tighter text-white tabular-nums leading-none drop-shadow-[0_0_24px_rgba(34,211,238,0.22)]">501</div>
+              <div id="x01-status-msg" class="text-xs font-bold text-slate-400 mt-2">比賽進行中</div>
+            </div>
+
+                        <div id="x01-lock80-bar" class="mb-3 rounded-xl px-3 py-2 border text-[11px] font-bold flex items-center justify-between gap-2 bg-bgDeep/90 border-slate-800 text-slate-300">
+              <span id="x01-lock80-text">⏳ 80% 鎖定門檻：剩餘 ≤ 100 分</span>
+              <span id="x01-lock80-badge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[10px] font-extrabold tabular-nums">進度 0%</span>
+            </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="bg-bgDeep/90 rounded-xl p-3 border border-slate-800/90">
+                <div class="flex items-center justify-between">
+                  <span id="x01-primary-stat-label" class="text-[10px] font-bold text-slate-400">DL 80% PPR</span>
+                  <span id="x01-sys-tag" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-cyan-500/15 text-elecCyan">80%</span>
+                </div>
+                <div id="x01-primary-stat-val" class="text-2xl font-black text-elecCyan tabular-nums mt-1 leading-none">0.00</div>
+                <div id="x01-secondary-stat-val" class="text-[11px] font-semibold text-slate-400 tabular-nums mt-1">PPD 0.00</div>
+              </div>
+
+                            <div class="bg-bgDeep/90 rounded-xl p-3 border border-slate-800/90 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold text-slate-400">官方等級</span>
+                  <span id="x01-flight-badge" class="text-[10px] font-black px-2 py-0.5 rounded-md bg-slate-800 text-slate-400">--</span>
+                </div>
+                <div id="x01-rating-val" class="text-2xl font-black text-neonGreen tabular-nums mt-1 leading-none">--</div>
+                <div id="x01-rating-sub" class="text-[10px] font-semibold text-slate-500 mt-1">依官方門檻線性計算</div>
+              </div>
+            </div>
+          </div>
+
+                    <div id="x01-checkout-card" class="bg-cardDark rounded-2xl border border-slate-800/90 p-4 space-y-2 transition-colors">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold text-elecCyan flex items-center gap-1.5">
+                <span>🎯</span> 智能結鏢算牌 (Checkout Guide)
+              </h3>
+              <span id="x01-checkout-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">搶分階段</span>
+            </div>
+            <div id="x01-checkout-body" class="text-xs text-slate-300 leading-relaxed">
+              剩餘分數進入 ≤ 180 結鏢圈時，將即時算出最佳 1～3 鏢路線。
+            </div>
+          </div>
+        </div>
+
+                <div class="md:col-span-7 space-y-3.5">
+
+          <div class="bg-cardDark rounded-2xl border border-slate-800/90 p-4 md:p-5 space-y-4">
+                        <div class="grid grid-cols-2 gap-1.5 bg-bgDeep p-1.5 rounded-2xl border border-slate-800">
+              <button id="x01-mode-round" type="button" onclick="setX01InputMode('round')" class="tap-btn-sm rounded-xl text-xs font-black bg-elecCyan text-slate-950 shadow-md shadow-cyan-500/20">
+                ⚡ 單局快打 (計算機)
+              </button>
+              <button id="x01-mode-dart" type="button" onclick="setX01InputMode('dart')" class="tap-btn-sm rounded-xl text-xs font-black text-slate-400 hover:text-slate-200">
+                🎯 逐鏢盤面 (精準結鏢)
+              </button>
+            </div>
+
+                                                <div id="x01-panel-round" class="space-y-3.5">
+
+                            <div id="x01-calc-preview-box" class="rounded-2xl bg-bgDeep border border-slate-700/90 p-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">本局輸入分數 (支援實體鍵盤)</div>
+                  <div class="flex items-baseline gap-2 mt-0.5">
+                    <span id="x01-calc-display" class="text-3xl font-black text-white tabular-nums">0</span>
+                    <span id="x01-calc-arrow" class="text-xs font-bold text-slate-400 tabular-nums">501 → 501</span>
+                  </div>
+                </div>
+                <div id="x01-calc-status-pill" class="px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 text-[11px] font-black shrink-0">
+                  待輸入
+                </div>
+              </div>
+
+                            <div id="x01-oneclick-checkout" class="hidden rounded-2xl bg-emerald-500/12 border border-emerald-400/60 p-3 space-y-2 checkout-glow">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-black text-emerald-300 flex items-center gap-1.5">🏆 一鍵結鏢 (直接歸零並精準計鏢數)</span>
+                  <span id="x01-oneclick-score" class="text-xs font-black text-white tabular-nums">結鏢 100</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button id="x01-fin-1" type="button" onclick="finishX01WithDarts(1)" class="tap-btn rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs disabled:opacity-30 disabled:pointer-events-none">1 鏢收尾</button>
+                  <button id="x01-fin-2" type="button" onclick="finishX01WithDarts(2)" class="tap-btn rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs disabled:opacity-30 disabled:pointer-events-none">2 鏢收尾</button>
+                  <button id="x01-fin-3" type="button" onclick="finishX01WithDarts(3)" class="tap-btn rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs disabled:opacity-30 disabled:pointer-events-none">3 鏢收尾</button>
+                </div>
+              </div>
+
+                            <div id="x01-hotkeys-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+
+                            <div class="grid grid-cols-3 gap-2 pt-1">
+                <button type="button" onclick="calcPress('7')" class="tap-btn h-13 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700/90 text-white font-black text-xl tabular-nums">7</button>
+                <button type="button" onclick="calcPress('8')" class="tap-btn h-13 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700/90 text-white font-black text-xl tabular-nums">8</button>
+                <button type="button" onclick="calcPress('9')" class="tap-btn h-13 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700/90 text-white font-black text-xl tabular-nums">9</button>
+
+                <button type="button" onclick="calcPress('4')" class="tap-btn h-13 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700/90 text-white font-black text-xl tabular-nums">4</button>
+                <button type="button" onclick="calcPress('5')" class="tap-btn h-13 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700/90 text-white font-black text-xl tabular-nums">5</button>
+                <button type="button" onclick="calcPress('6')" class="tap-btn h-13 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700/90 text-white font-black text-xl tabular-nums">6</button>
+
+                <button type="button" onclick="calcPress('1')" class="tap-btn h-13 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700/90 text-white font-black text-xl tabular-nums">1</button>
+                <button type="button" onclick="calcPress('2')" class="tap-btn h-13 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700/90 text-white font-black text-xl tabular-nums">2</button>
+                <button type="button" onclick="calcPress('3')" class="tap-btn h-13 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700/90 text-white font-black text-xl tabular-nums">3</button>
+
+                <button type="button" onclick="calcBackspace()" class="tap-btn h-13 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-black text-lg">⌫</button>
+                <button type="button" onclick="calcPress('0')" class="tap-btn h-13 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700/90 text-white font-black text-xl tabular-nums">0</button>
+                <button type="button" onclick="calcSubmit()" class="tap-btn h-13 rounded-xl bg-elecCyan hover:bg-cyan-300 text-slate-950 font-black text-base shadow-lg shadow-cyan-500/20">送出 ↵</button>
+              </div>
+            </div>
+
+                                                <div id="x01-panel-dart" class="hidden space-y-3">
+                            <div class="bg-bgDeep/90 p-2.5 rounded-2xl border border-slate-800 space-y-2">
+                <div class="flex items-center justify-between px-1">
+                  <span class="text-[11px] font-bold text-slate-400">本回合投擲 (點擊插槽或下方復原可退鏢)</span>
+                  <span id="x01-turn-subtotal" class="text-xs font-black text-elecCyan tabular-nums">小計：0</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="undoX01()" id="x01-dart-slot-0" class="tap-btn-sm rounded-xl bg-cardDark border border-slate-700 py-2 text-center text-xs font-extrabold text-slate-500">1st</button>
+                  <button type="button" onclick="undoX01()" id="x01-dart-slot-1" class="tap-btn-sm rounded-xl bg-cardDark border border-slate-700 py-2 text-center text-xs font-extrabold text-slate-500">2nd</button>
+                  <button type="button" onclick="undoX01()" id="x01-dart-slot-2" class="tap-btn-sm rounded-xl bg-cardDark border border-slate-700 py-2 text-center text-xs font-extrabold text-slate-500">3rd</button>
+                </div>
+              </div>
+
+                            <div class="grid grid-cols-3 gap-2">
+                <button id="x01-mult-1" type="button" onclick="setX01Multiplier(1)" class="tap-btn rounded-xl border font-black text-xs bg-cyan-500/20 border-elecCyan text-cyan-200">SINGLE (x1)</button>
+                <button id="x01-mult-2" type="button" onclick="setX01Multiplier(2)" class="tap-btn rounded-xl border font-black text-xs bg-bgDeep border-slate-700 text-slate-400">DOUBLE (x2)</button>
+                <button id="x01-mult-3" type="button" onclick="setX01Multiplier(3)" class="tap-btn rounded-xl border font-black text-xs bg-bgDeep border-slate-700 text-slate-400">TRIPLE (x3)</button>
+              </div>
+
+                            <div class="grid grid-cols-3 gap-2">
+                <button id="x01-btn-sbull" type="button" onclick="throwX01SBull()" class="tap-btn rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/50 text-amber-300 font-black text-xs sm:text-sm">
+                  S-BULL <span id="x01-sbull-pts" class="opacity-85">(50)</span>
+                </button>
+                <button type="button" onclick="throwX01DBull()" class="tap-btn rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/55 text-red-300 font-black text-xs sm:text-sm">
+                  D-BULL <span class="opacity-85">(50)</span>
+                </button>
+                <button type="button" onclick="throwX01Dart('MISS', 0, false, false, false)" class="tap-btn rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-black text-xs sm:text-sm">
+                  MISS (0)
+                </button>
+              </div>
+
+                            <div id="x01-dart-numbers" class="grid grid-cols-4 gap-2"></div>
+            </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800/90">
+              <button type="button" onclick="undoX01()" class="tap-btn h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm flex items-center justify-center gap-1.5">
+                <span>↩</span> 復原 (Undo)
+              </button>
+              <button type="button" onclick="requestResetX01()" class="tap-btn h-11 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 font-bold text-sm flex items-center justify-center gap-1.5">
+                <span>↺</span> 重開新局
+              </button>
+            </div>
+          </div>
+
+                    <div class="bg-cardDark rounded-2xl border border-slate-800/90 p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-extrabold text-slate-200">本局歷程明細 (回合分數 → 剩餘分數)</h3>
+              <span id="x01-history-count" class="text-[11px] font-bold text-slate-400">0 回合</span>
+            </div>
+            <div id="x01-history-list" class="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
+              <span class="text-xs text-slate-500">尚未投擲任何回合</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+                <section id="tab-cricket" class="hidden animate-fade-up">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-start">
+
+                <div class="md:col-span-6 space-y-3.5">
+
+                    <div class="bg-cardDark rounded-2xl border border-slate-800/90 p-1.5 grid grid-cols-2 gap-1.5">
+            <button id="cr-mode-1p" type="button" onclick="setCricketMode('1p')" class="tap-btn-sm rounded-xl text-xs font-black bg-elecCyan text-slate-950">單人 MPR 練習</button>
+            <button id="cr-mode-2p" type="button" onclick="setCricketMode('2p')" class="tap-btn-sm rounded-xl text-xs font-black bg-bgDeep text-slate-400 border border-slate-800">雙人對戰 (P1 vs P2)</button>
+          </div>
+
+                    <div id="cr-players-header" class="grid grid-cols-1 gap-2.5"></div>
+
+                    <div class="bg-cardDark rounded-2xl border border-slate-800/90 overflow-hidden shadow-xl">
+            <div class="px-4 py-2.5 bg-bgDeep/80 border-b border-slate-800 flex items-center justify-between text-[11px] font-bold text-slate-400">
+              <span>目前回合：<strong id="cr-round-label" class="text-white tabular-nums">Round 1</strong></span>
+              <span id="cr-turn-darts-label" class="text-elecCyan tabular-nums">本回合已投 0 / 3 鏢</span>
+            </div>
+            <div id="cr-scoreboard-rows" class="divide-y divide-slate-800/80"></div>
+          </div>
+
+                    <div id="cr-tactical-banner" class="rounded-2xl px-4 py-3 border text-xs font-semibold leading-relaxed flex items-start gap-2.5 bg-cyan-500/10 border-cyan-500/30 text-cyan-200">
+            <span class="text-base shrink-0 leading-none mt-0.5">🦗</span>
+            <span id="cr-tactical-text">專注拉高前段 MPR，優先搶下 20 與 19 號陣地建立得分優勢！</span>
+          </div>
+        </div>
+
+                <div class="md:col-span-6 space-y-3.5">
+          <div class="bg-cardDark rounded-2xl border border-slate-800/90 p-4 md:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-extrabold text-white">🎯 Cricket 快速打點盤</h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">點選 +1 / +2 / +3 記錄每鏢（每 3 鏢自動換手／進下回合）</p>
+              </div>
+              <span id="cr-active-player-pill" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-elecCyan text-xs font-black shrink-0">P1 回合</span>
+            </div>
+
+                        <div class="grid grid-cols-3 gap-2 bg-bgDeep/90 p-2.5 rounded-xl border border-slate-800">
+              <div id="cr-dart-slot-0" class="rounded-lg bg-cardDark border border-slate-700 py-2 text-center text-xs font-extrabold text-slate-500">1st</div>
+              <div id="cr-dart-slot-1" class="rounded-lg bg-cardDark border border-slate-700 py-2 text-center text-xs font-extrabold text-slate-500">2nd</div>
+              <div id="cr-dart-slot-2" class="rounded-lg bg-cardDark border border-slate-700 py-2 text-center text-xs font-extrabold text-slate-500">3rd</div>
+            </div>
+
+                        <div id="cr-keypad-rows" class="space-y-2"></div>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800/90">
+              <button type="button" onclick="throwCricketMiss()" class="tap-btn h-12 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-black text-sm">
+                MISS (0 Mark)
+              </button>
+              <button type="button" onclick="nextCricketTurn()" class="tap-btn h-12 rounded-xl bg-elecCyan hover:bg-cyan-300 text-slate-950 font-black text-sm shadow-lg shadow-cyan-500/20">
+                換手 / 下一回合 ➔
+              </button>
+              <button type="button" onclick="undoCricket()" class="tap-btn h-11 rounded-xl bg-bgDeep hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-sm flex items-center justify-center gap-1.5">
+                <span>↩</span> 復原 (Undo)
+              </button>
+              <button type="button" onclick="requestResetCricket()" class="tap-btn h-11 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-300 font-bold text-sm flex items-center justify-center gap-1.5">
+                <span>↺</span> 重開一局
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+        <div class="mt-8 pt-5 border-t border-slate-800/80 space-y-4">
+      <div class="rounded-2xl bg-amber-500/10 border border-amber-500/35 px-4 py-3 text-xs text-amber-200/95 leading-relaxed flex items-center justify-center text-center gap-2">
+        <span class="text-base shrink-0 leading-none mt-0.5">⚖️</span>
+        <span data-i18n="notice.fairplay">請勿於正式比賽過程中使用本工具，以免有作弊之虞；請秉持運動家精神，僅供平時練習與賽後復盤參考。</span>
+      </div>
+      <div id="siteFooter" class="text-center text-xs text-slate-400 space-y-2 [&_a]:text-elecCyan [&_a]:hover:underline [&_.site-links]:flex [&_.site-links]:flex-wrap [&_.site-links]:justify-center [&_.site-links]:gap-1.5 [&_.copyright]:text-[11px] [&_.copyright]:text-slate-500 [&_.copyright]:leading-relaxed [&_.version]:text-slate-400 [&_.version]:font-semibold"></div>
+    </div>
+
+  </main>
+
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-bgDeep/95 backdrop-blur-xl border-t border-slate-800/90 nav-safe">
+    <div class="grid grid-cols-3 h-16">
+      <button id="mnav-countup" type="button" onclick="switchTab('countup')" class="flex flex-col items-center justify-center gap-1 text-slate-400 relative">
+        <span class="text-lg leading-none">🎯</span>
+        <span class="text-[11px] font-extrabold">Count-Up</span>
+        <span class="mnav-bar hidden absolute top-0 left-1/2 -translate-x-1/2 w-10 h-0.5 rounded-full bg-elecCyan"></span>
+      </button>
+      <button id="mnav-x01" type="button" onclick="switchTab('x01')" class="flex flex-col items-center justify-center gap-1 text-elecCyan relative">
+        <span class="text-lg leading-none">🔢</span>
+        <span class="text-[11px] font-extrabold">01 賽制</span>
+        <span class="mnav-bar absolute top-0 left-1/2 -translate-x-1/2 w-10 h-0.5 rounded-full bg-elecCyan"></span>
+      </button>
+      <button id="mnav-cricket" type="button" onclick="switchTab('cricket')" class="flex flex-col items-center justify-center gap-1 text-slate-400 relative">
+        <span class="text-lg leading-none">🦗</span>
+        <span class="text-[11px] font-extrabold">Cricket</span>
+        <span class="mnav-bar hidden absolute top-0 left-1/2 -translate-x-1/2 w-10 h-0.5 rounded-full bg-elecCyan"></span>
+      </button>
+    </div>
+  </nav>
+
+        <div id="rating-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-[960px] max-h-[88vh] bg-cardDark border border-slate-700 rounded-2xl flex flex-col overflow-hidden shadow-2xl animate-fade-up">
+            <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 bg-bgDeep/80">
+        <div>
+          <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-1.5">📊 官方飛鏢等級對照表</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">已自動高亮你目前牌局所在的等級列</p>
+        </div>
+        <button type="button" onclick="closeRatingModal()" class="tap-btn-sm w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-black text-sm flex items-center justify-center">✕</button>
+      </div>
+
+            <div class="p-3.5 border-b border-slate-800 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2 bg-bgDeep p-1 rounded-xl border border-slate-800">
+          <button id="rmodal-tab-dl" type="button" onclick="switchRatingModalTab('dl')" class="tap-btn-sm rounded-lg text-xs font-black bg-elecCyan text-slate-950">DARTSLIVE (Rt 1–18)</button>
+          <button id="rmodal-tab-phx" type="button" onclick="switchRatingModalTab('phx')" class="tap-btn-sm rounded-lg text-xs font-black text-slate-400">PHOENIX (Rt 1–30)</button>
+        </div>
+        <div class="rounded-xl bg-bgDeep/80 border border-slate-800 p-2.5 text-[11px] text-slate-300 leading-relaxed">
+          <strong class="text-elecCyan">80% STATS vs 100% STATS：</strong>
+          DARTSLIVE 官方預設採 <strong class="text-white">80% STATS</strong>——01 剩餘分數降至 20% 以下（301≤60 / 501≤100 / 701≤140）或 Cricket 推進達 80%（≥17/21 格）的該回合結束後即鎖定成績，避免尾盤結鏢失誤拉低等級；<strong class="text-white">100% STATS</strong> 與 <strong class="text-amber-300">PHOENIX</strong> 則統計全程至完賽。
+        </div>
+      </div>
+
+            <div class="flex-1 overflow-y-auto p-3.5">
+        <table class="w-full text-left border-collapse text-xs tabular-nums">
+          <thead>
+            <tr id="rmodal-thead" class="border-b border-slate-700 text-slate-400 text-[11px]"></tr>
+          </thead>
+          <tbody id="rmodal-tbody" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+        <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-[960px] max-h-[88vh] bg-cardDark border border-slate-700 rounded-2xl flex flex-col overflow-hidden shadow-2xl animate-fade-up">
+      <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 bg-bgDeep/80">
+        <div>
+          <h3 class="text-sm sm:text-base font-black text-white flex items-center gap-1.5">🎯 單倍 / 雙倍結鏢對照表</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">支援分數快搜，並自動高亮目前 01 賽制剩餘分數</p>
+        </div>
+        <button type="button" onclick="closeCheckoutModal()" class="tap-btn-sm w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-black text-sm flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-3.5 border-b border-slate-800 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2 bg-bgDeep p-1 rounded-xl border border-slate-800">
+          <button id="cmodal-tab-double" type="button" onclick="switchCheckoutModalTab('double')" class="tap-btn-sm rounded-lg text-xs font-black bg-elecCyan text-slate-950">雙倍結鏢 (Double Out)</button>
+          <button id="cmodal-tab-open" type="button" onclick="switchCheckoutModalTab('open')" class="tap-btn-sm rounded-lg text-xs font-black text-slate-400">單倍結鏢 (Open Out)</button>
+        </div>
+        <div class="rounded-xl bg-bgDeep/80 border border-slate-800 p-2.5 text-[11px] text-slate-300 leading-relaxed">
+          <strong class="text-elecCyan">實戰做球優先順序：</strong>
+          首選 <strong class="text-emerald-300">D16 (32)</strong>（打偏進 S16 還有 D8 → D4 → D2 連環救），其次 <strong class="text-amber-300">D20 (40)</strong>（失手 S20 還有 D10）與 <strong class="text-cyan-300">D12 (24)</strong>（失手 S12 還有 D6 → D3）。
+        </div>
+        <input id="cmodal-search" type="search" inputmode="numeric" oninput="renderCheckoutModalTable()" placeholder="輸入剩餘分數快速查詢（例如：121、65、40）" class="w-full h-10 px-3.5 rounded-xl bg-bgDeep border border-slate-700 focus:border-elecCyan focus:outline-none text-xs font-bold text-white" />
+        <div id="cmodal-ranges" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <div class="flex-1 overflow-y-auto p-3.5">
+        <div id="cmodal-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs tabular-nums"></div>
+      </div>
+    </div>
+  </div>
+
+        <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-[350px] bg-cardDark border border-slate-700 rounded-2xl p-5 space-y-4 animate-fade-up shadow-2xl">
+      <div>
+        <h3 id="confirm-title" class="text-base font-black text-white">確認重開</h3>
+        <p id="confirm-message" class="text-xs text-slate-300 mt-1.5 leading-relaxed"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeConfirmModal()" class="tap-btn rounded-xl bg-bgDeep border border-slate-700 text-slate-300 font-bold text-xs">取消</button>
+        <button id="confirm-ok-btn" type="button" class="tap-btn rounded-xl bg-alertRed text-white font-black text-xs">確定重開</button>
+      </div>
+    </div>
+  </div>
+
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[420px] pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <script>const e={zh:"中",en:"EN",ja:"日",ko:"한"},t={"brand.sub":{zh:"實戰戰術儀表板",en:"Tactics Dashboard",ja:"戦術ダッシュボード",ko:"전술 대시보드"},"tab.x01":{zh:"01 賽制",en:"01 Game",ja:"01 ゲーム",ko:"01 게임"},"nav.back":{zh:"投擲骨架分析",en:"Pose Analysis",ja:"フォーム解析",ko:"자세 분석"},"nav.backShort":{zh:"分析",en:"Pose",ja:"解析",ko:"분석"},"nav.checkout":{zh:"結鏢表",en:"Checkout",ja:"アレンジ表",ko:"체크아웃"},"nav.checkoutShort":{zh:"結鏢",en:"Out",ja:"表",ko:"표"},"nav.rating":{zh:"官方等級表",en:"Rating Table",ja:"レーティング表",ko:"레이팅 표"},"nav.ratingShort":{zh:"等級表",en:"Rating",ja:"等級",ko:"등급"},"sub.countup":{zh:"Count-Up · 8 回合破千配速",en:"Count-Up · 8-Round Pace",ja:"Count-Up · 8ラウンド配分",ko:"Count-Up · 8라운드 페이스"},"sub.x01":{zh:"賽制 · 官方等級即時計算",en:"Game · Live Official Rating",ja:"ゲーム · 公式レーティング",ko:"게임 · 공식 레이팅 실시간 계산"},"sub.cr1p":{zh:"Cricket · 單人 MPR 練習",en:"Cricket · Solo MPR Practice",ja:"Cricket · ソロ MPR 練習",ko:"Cricket · 솔로 MPR 연습"},"sub.cr2p":{zh:"Cricket · 雙人對戰",en:"Cricket · 2P Match",ja:"Cricket · 2人対戦",ko:"Cricket · 2인 대전"},"cmodal.title":{zh:"🎯 單倍 / 雙倍結鏢對照表",en:"🎯 Open / Double Out Chart",ja:"🎯 オープン / ダブルアウト表",ko:"🎯 오픈 / 더블 아웃 표"},"cmodal.sub":{zh:"支援分數快搜，並自動高亮目前 01 賽制剩餘分數",en:"Search by score; auto-highlights current 01 remaining",ja:"スコア検索対応・現在の01残り点をハイライト",ko:"점수 검색 지원 · 현재 01 남은 점수 강조"},"cmodal.double":{zh:"雙倍結鏢 (Double Out)",en:"Double Out",ja:"ダブルアウト (Double Out)",ko:"더블 아웃 (Double Out)"},"cmodal.open":{zh:"單倍結鏢 (Open Out)",en:"Open Out",ja:"オープンアウト (Open Out)",ko:"오픈 아웃 (Open Out)"},"cmodal.search":{zh:"輸入剩餘分數快速查詢（例如：121、65、40）",en:"Search remaining score (e.g. 121, 65, 40)",ja:"残りスコアを検索（例：121、65、40）",ko:"남은 점수 검색 (예: 121, 65, 40)"},"rmodal.title":{zh:"📊 官方飛鏢等級對照表",en:"📊 Official Darts Rating Table",ja:"📊 公式ダーツレーティング表",ko:"📊 공식 다트 레이팅 표"},"rmodal.sub":{zh:"已自動高亮你目前牌局所在的等級列",en:"Auto-highlights your current match rating",ja:"現在のレーティング行を自動ハイライト",ko:"현재 경기 레이팅을 자동 강조합니다"},"notice.fairplay":{zh:"請勿於正式比賽過程中使用本工具，以免有作弊之虞；請秉持運動家精神，僅供平時練習與賽後復盤參考。",en:"Please do not use this tool during official matches to avoid any suspicion of cheating. Uphold sportsmanship — for practice and post-match review only.",ja:"公式試合中のご使用はお控えください（不正とみなされる恐れがあります）。スポーツマンシップを重んじ、普段の練習や試合後の振り返りにのみご活用ください。",ko:"공식 경기 중에는 부정행위 오해를 피하기 위해 본 도구를 사용하지 마세요. 스포츠맨십을 지켜 평소 연습과 경기 후 복기 용도로만 활용해 주세요."}};let n=window.SITE_LANG&&window.SITE_LANG.detect?window.SITE_LANG.detect():localStorage.getItem("darts_lang")||"zh";function a(e){const a=t[e];return a?a[n]||a.zh:e}e[n]||(n="zh");const r=[0,40,45,50,55,60,65,70,75,80,85,90,95,102,109,116,123,130],l=[0,1.3,1.5,1.7,1.9,2.1,2.3,2.5,2.7,2.9,3.1,3.3,3.5,3.75,4,4.25,4.5,4.75];function o(e){return e>=16?{label:"SA",cls:"bg-amber-500/20 text-amber-300 border border-amber-400/50"}:e>=13?{label:"AA",cls:"bg-rose-500/20 text-rose-300 border border-rose-400/50"}:e>=10?{label:"A",cls:"bg-cyan-500/20 text-elecCyan border border-cyan-400/50"}:e>=8?{label:"BB",cls:"bg-emerald-500/20 text-emerald-300 border border-emerald-400/50"}:e>=6?{label:"B",cls:"bg-blue-500/20 text-blue-300 border border-blue-400/50"}:e>=4?{label:"CC",cls:"bg-purple-500/20 text-purple-300 border border-purple-400/50"}:{label:"C",cls:"bg-slate-700/80 text-slate-300 border border-slate-600"}}function s(e){return e>=30?{label:"Grand Master",cls:"bg-amber-500/25 text-amber-200 border border-amber-400/60"}:e>=25?{label:"Master",cls:"bg-rose-500/20 text-rose-300 border border-rose-400/50"}:e>=21?{label:"AAA",cls:"bg-purple-500/20 text-purple-300 border border-purple-400/50"}:e>=17?{label:"AA",cls:"bg-cyan-500/20 text-elecCyan border border-cyan-400/50"}:e>=13?{label:"A",cls:"bg-emerald-500/20 text-emerald-300 border border-emerald-400/50"}:e>=10?{label:"BB",cls:"bg-blue-500/20 text-blue-300 border border-blue-400/50"}:e>=6?{label:"B",cls:"bg-indigo-500/20 text-indigo-300 border border-indigo-400/50"}:{label:"C",cls:"bg-slate-700/80 text-slate-300 border border-slate-600"}}function d(e,t){if(null==e||e<=0)return null;const n="ppr"===t?r:l;let a=1;if(e>=n[17])a=18;else if(e<n[1])a=Math.min(1.99,1+e/n[1]);else for(let t=1;t<17;t++)if(e>=n[t]&&e<n[t+1]){a=t+1+(e-n[t])/(n[t+1]-n[t]);break}const s=Math.min(18,Math.floor(a));return{rt:a,rtInt:s,rtText:`Rt ${a.toFixed(2)}`,badge:o(s)}}function c(e,t){if(null==e||e<=0)return null;let n=1;n="ppd"===t?e>=41?30:e<13?Math.min(1.99,1+e/13):2+(e-13)/1:e>=5.35?30:e<1.15?Math.min(1.99,1+e/1.15):2+(e-1.15)/.15;const a=Math.min(30,Math.floor(n));return{rt:n,rtInt:a,rtText:`Rt ${n.toFixed(2)}`,badge:s(a)}}function u(e,t,n,a){return"phoenix"===i.ratingSystem?"cricket"===a?c(n,"mpr"):c(t,"ppd"):"cricket"===a?d(n,"mpr"):d(e,"ppr")}const i={activeTab:"x01",ratingSystem:"dl80",ratingModalTab:"dl",confirmCallback:null,cu:{target:1e3,rounds:[null,null,null,null,null,null,null,null],activeIdx:0,undoStack:[]},x01:{gameType:501,outRule:"master",bullRule:"fat",inputMode:"round",multiplier:1,calcBuffer:"",remaining:501,maxRounds:15,history:[],currentTurnDarts:[],turnStartRemaining:501,isFinished:!1,lock80:{locked:!1,round:null,ppr:0,ppd:0},undoStack:[]},cr:{mode:"1p",targets:[20,19,18,17,16,15,25],activePlayer:0,round:1,currentTurnDarts:[],players:[b("PLAYER 1"),b("PLAYER 2")],triggered80:!1,winner:null,undoStack:[]}};function b(e){return{name:e,score:0,marks:{20:0,19:0,18:0,17:0,16:0,15:0,25:0},totalMarks:0,totalDarts:0,lock80:{locked:!1,round:null,mpr:0}}}function x(e,t="cyan"){const n=document.getElementById("toast-container"),a={cyan:"bg-cardElevated border-cyan-400/60 text-cyan-200",emerald:"bg-cardElevated border-emerald-400/60 text-emerald-200",amber:"bg-cardElevated border-amber-400/60 text-amber-200",rose:"bg-cardElevated border-red-400/60 text-red-200"},r=document.createElement("div");r.className=`pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-2xl text-xs font-bold animate-fade-up ${a[t]||a.cyan}`,r.textContent=e,n.appendChild(r),setTimeout(()=>{r.style.opacity="0",r.style.transition="opacity 0.25s ease",setTimeout(()=>r.remove(),260)},2400)}const m=[600,800,1e3,1200],p=[{val:150,sub:"HAT TRICK",style:"bg-cyan-500/15 border-cyan-500/50 text-elecCyan"},{val:120,sub:"",style:"bg-bgDeep border-slate-700 text-white"},{val:100,sub:"LOW TON",style:"bg-emerald-500/15 border-emerald-500/45 text-emerald-300"},{val:90,sub:"",style:"bg-bgDeep border-slate-700 text-slate-100"},{val:80,sub:"",style:"bg-bgDeep border-slate-700 text-slate-100"},{val:70,sub:"",style:"bg-bgDeep border-slate-700 text-slate-200"},{val:60,sub:"",style:"bg-bgDeep border-slate-700 text-slate-200"},{val:50,sub:"1 BULL",style:"bg-amber-500/12 border-amber-500/40 text-amber-300"},{val:40,sub:"",style:"bg-bgDeep border-slate-700 text-slate-300"},{val:0,sub:"MISS",style:"bg-red-500/10 border-red-500/35 text-red-300"}];function g(){document.getElementById("cu-rounds-grid").innerHTML=i.cu.rounds.map((e,t)=>{const n=null!==e;let a="bg-bgDeep border-slate-800 text-slate-500";return t===i.cu.activeIdx?a="bg-cyan-500/15 border-elecCyan text-elecCyan active-slot-ring":n&&(a=e>=150?"bg-amber-500/15 border-amber-500/45 text-amber-300":e>=120?"bg-emerald-500/15 border-emerald-500/40 text-emerald-300":e<80?"bg-red-500/10 border-red-500/35 text-red-300":"bg-bgDeep border-slate-700 text-slate-200"),`\n          <button type="button" onclick="selectCuRound(${t})"\n            class="tap-btn rounded-xl border py-2 px-1 flex flex-col items-center justify-center ${a}">\n            <span class="text-[10px] font-bold opacity-75">R${t+1}</span>\n            <span class="text-base font-black tabular-nums mt-0.5">${n?e:"—"}</span>\n          </button>\n        `}).join(""),document.getElementById("cu-active-hint").textContent=`輸入中：R${i.cu.activeIdx+1}`}function y(){const e=i.cu.rounds.filter(e=>null!==e),t=e.length,n=8-t,a=e.reduce((e,t)=>e+t,0),r=i.cu.target,l=Math.max(0,r-a),o=t>0?a/t:0,s=o/3,d=n>0?l/n:0;document.getElementById("cu-total").textContent=a,document.getElementById("cu-target-text").textContent=r,document.getElementById("cu-remaining").textContent=l,document.getElementById("cu-round-badge").textContent=8===t?"已完賽 8 / 8":`已完成 ${t} / 8`,"phoenix"===i.ratingSystem?(document.getElementById("cu-stat-label").textContent="均分 (PPD)",document.getElementById("cu-ppr").textContent=s.toFixed(2),document.getElementById("cu-ppd-sub").textContent=`PPR ${o.toFixed(1)}`):(document.getElementById("cu-stat-label").textContent="均分 (PPR)",document.getElementById("cu-ppr").textContent=o.toFixed(1),document.getElementById("cu-ppd-sub").textContent=`PPD ${s.toFixed(2)}`);const c=u(o,s,0,"01");document.getElementById("cu-rating").textContent=c?c.rtText:"--",document.getElementById("cu-flight").textContent=c?`${c.badge.label} 級`:"--";const b=document.getElementById("cu-req-avg");0===n?(b.textContent="--",b.className="text-lg font-black text-slate-400 tabular-nums mt-0.5"):0===l?(b.textContent="已達標",b.className="text-lg font-black text-neonGreen tabular-nums mt-0.5"):(b.textContent=d.toFixed(1),b.className=d>180?"text-lg font-black text-alertRed tabular-nums mt-0.5":d>140?"text-lg font-black text-brightAmber tabular-nums mt-0.5":"text-lg font-black text-neonGreen tabular-nums mt-0.5"),document.getElementById("cu-progress-bar").style.width=`${Math.min(100,a/r*100)}%`;const x=document.getElementById("cu-advice-banner"),m=document.getElementById("cu-advice-icon"),p=document.getElementById("cu-advice-text");a>=r?(x.className="mt-3.5 rounded-xl px-3.5 py-3 border text-xs font-semibold leading-relaxed flex items-start gap-2.5 bg-emerald-500/15 border-emerald-500/40 text-emerald-200",m.textContent="🏆",p.textContent=n>0?`恭喜提前突破 ${r}！剩餘 ${n} 局放輕鬆乘勝追擊，挑戰個人新高！`:`恭喜突破 ${r} 目標！最終成績 ${a} 分（局均 ${o.toFixed(1)}）！`):0===n?(x.className="mt-3.5 rounded-xl px-3.5 py-3 border text-xs font-semibold leading-relaxed flex items-start gap-2.5 bg-amber-500/15 border-amber-500/40 text-amber-200",m.textContent="📌",p.textContent=`本場結算 ${a} 分（差目標 ${l} 分），局均 ${o.toFixed(1)}。`):d>180?(x.className="mt-3.5 rounded-xl px-3.5 py-3 border text-xs font-semibold leading-relaxed flex items-start gap-2.5 bg-red-500/15 border-red-500/40 text-red-200",m.textContent="🛡️",p.textContent=`剩 ${n} 局需 ${l} 分（超出單局上限 180）→ 轉為調整釋放與軸心手感練習。`):0===t?(x.className="mt-3.5 rounded-xl px-3.5 py-3 border text-xs font-semibold leading-relaxed flex items-start gap-2.5 bg-cyan-500/10 border-cyan-500/30 text-cyan-200",m.textContent="⚡",p.textContent=`目標 ${r} 分需維持局均 ${(r/8).toFixed(1)} 分。前 3 局先穩住黑心節奏！`):(x.className=d>=145?"mt-3.5 rounded-xl px-3.5 py-3 border text-xs font-semibold leading-relaxed flex items-start gap-2.5 bg-amber-500/15 border-amber-500/40 text-amber-200":d<=115?"mt-3.5 rounded-xl px-3.5 py-3 border text-xs font-semibold leading-relaxed flex items-start gap-2.5 bg-emerald-500/15 border-emerald-500/40 text-emerald-200":"mt-3.5 rounded-xl px-3.5 py-3 border text-xs font-semibold leading-relaxed flex items-start gap-2.5 bg-cyan-500/10 border-cyan-500/30 text-cyan-200",m.textContent=d>=145?"🔥":d<=115?"✅":"🎯",p.textContent=function(e,t,n){const a=n.toFixed(1);if(1===e)return t>150?`最後 1 局需 ${t} 分 → 強攻 T20 區（至少 2 支三倍＋高分單倍）！`:t>=135?`最後 1 局需 ${t} 分 → 鎖定 Hat Trick (150) 或 T20 強攻收官！`:t>=100?`最後 1 局需 ${t} 分 → 穩打 Low Ton (100+) 雙 Bull 保底即可過關！`:`最後 1 局僅需 ${t} 分 → 放輕鬆順推，穩定進黑心即達標！`;if(n>150){const n=Math.ceil((t-150*e)/30);return`剩 ${e} 局需 ${t} 分 (均 ${a}) → 轉攻 T20：需 ${n} 次 180 + ${Math.max(0,e-n)} 次 Hat Trick (150)`}if(n>=120){let n=Math.max(1,Math.min(e,Math.ceil((t-100*e)/50)));const r=e-n;return 0===r?`剩 ${e} 局需 ${t} 分 (均 ${a}) → 需連發 ${n} 次 Hat Trick (150) 破關！`:`剩 ${e} 局需 ${t} 分 (均 ${a}) → 建議：${n} 次 Hat Trick (150) + ${r} 次 ${Math.max(60,5*Math.ceil((t-150*n)/r/5))}+`}return`剩 ${e} 局需 ${t} 分 (均 ${a}) → 領先節奏！穩守每局 ${5*Math.ceil(n/5)}+（Low Ton 雙 Bull 保底）即可達標。`}(n,l,d))}const f=[{val:150,sub:"HAT",style:"bg-cyan-500/15 border-cyan-500/50 text-elecCyan"},{val:100,sub:"TON",style:"bg-emerald-500/15 border-emerald-500/45 text-emerald-300"},{val:140,sub:"",style:"bg-bgDeep border-slate-700 text-white"},{val:180,sub:"TON80",style:"bg-amber-500/15 border-amber-500/50 text-amber-300"},{val:85,sub:"",style:"bg-bgDeep border-slate-700 text-slate-200"},{val:60,sub:"",style:"bg-bgDeep border-slate-700 text-slate-200"},{val:45,sub:"",style:"bg-bgDeep border-slate-700 text-slate-300"},{val:26,sub:"",style:"bg-bgDeep border-slate-700 text-slate-300"},{val:0,sub:"MISS",style:"bg-red-500/10 border-red-500/35 text-red-300"}];function h(e){return Math.floor(.2*e)}function $(){const e=i.x01;if(e.lock80.locked)return;const t=h(e.gameType);if(e.remaining<=t){const t=e.gameType-e.remaining,n=e.history.reduce((e,t)=>e+t.dartsCount,0),a=n>0?t/n:0;e.lock80={locked:!0,round:e.history.length,ppd:a,ppr:3*a}}}function k(e,t,n=3,a="fat"){if(e<=0||n<=0)return[];if(e>("double"===t?170:180))return[];if("open"!==t&&1===e)return[];const r=function(e,t){const n=[];"fat"===t?n.push({label:"BULL",val:50,canOut:!0,pref:100,outPref:100}):(n.push({label:"D-BULL",val:50,canOut:!0,pref:95,outPref:94}),n.push({label:"S-BULL",val:25,canOut:"open"===e,pref:80,outPref:80}));const a={20:100,16:98,18:90,10:88,12:86,8:85,14:82};for(let t=20;t>=1;t--)n.push({label:`T${t}`,val:3*t,canOut:"open"===e||"master"===e,pref:20===t?96:19===t?92:18===t?88:60+t,outPref:20===t?95:19===t?90:65+t}),n.push({label:`D${t}`,val:2*t,canOut:!0,pref:45+t,outPref:a[t]||55+t}),n.push({label:`${t}`,val:t,canOut:"open"===e,pref:70+.5*t,outPref:80+.5*t});return n}(t,a),l=r.filter(e=>e.canOut),o=[];if(n>=1)for(const t of l)t.val===e&&o.push({route:[t.label],score:1200+t.outPref});if(n>=2)for(const t of r){const n=e-t.val;if(!(n<=0))for(const e of l)if(e.val===n){let a="BULL"===t.label&&"BULL"===e.label?45:0;"BULL"===e.label&&1===t.val&&(a+=60),"BULL"===t.label&&1===n&&(a-=120),o.push({route:[t.label,e.label],score:700+t.pref+e.outPref+a})}}if(n>=3&&o.length<2){const t=new Map;for(const e of l)(!t.has(e.val)||t.get(e.val).outPref<e.outPref)&&t.set(e.val,e);const n=r.filter(e=>e.val>=25||!e.label.startsWith("D"));for(let a=0;a<n.length;a++){const r=n[a];if(!(r.val>=e))for(let l=a;l<n.length;l++){const a=n[l],s=e-r.val-a.val;if(s<=0)continue;const d=t.get(s);if(d){let e=0;"BULL"===r.label&&"BULL"===a.label&&"BULL"===d.label?e=85:r.label===a.label&&(e=55),o.push({route:[r.label,a.label,d.label],score:250+r.pref+a.pref+d.outPref+e})}}}}o.sort((e,t)=>t.score-e.score);const s=[],d=new Set;for(const e of o){const t=e.route.join("-");if(d.has(t)||(d.add(t),s.push(e.route)),s.length>=2)break}return s}function v(){const e=i.x01,t=e.calcBuffer,n=""===t?0:parseInt(t,10),a=e.remaining-n;document.getElementById("x01-calc-display").textContent=""===t?"0":t;const r=document.getElementById("x01-calc-arrow"),l=document.getElementById("x01-calc-status-pill");if(""===t)return r.textContent=`${e.remaining} → ${e.remaining}`,l.className="px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 text-[11px] font-black shrink-0",void(l.textContent="待輸入");a<0||1===a&&"open"!==e.outRule?(r.textContent=`${e.remaining} → BUST`,l.className="px-2.5 py-1 rounded-xl bg-red-500/20 border border-red-500/50 text-red-300 text-[11px] font-black shrink-0",l.textContent="⚠️ 將觸發 BUST"):0===a?(r.textContent=`${e.remaining} → 0`,l.className="px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-[11px] font-black shrink-0",l.textContent="🏆 FINISH 結鏢"):(r.textContent=`${e.remaining} → ${a}`,l.className="px-2.5 py-1 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-elecCyan text-[11px] font-black shrink-0",l.textContent=`剩餘 ${a}`)}function C(e,t=3){const n=i.x01;if(n.isFinished)return x("本局已結束，請點擊「重開新局」","amber");if(n.currentTurnDarts.length>0)return x("請先完成逐鏢盤面中的未完回合或復原","amber");const a=parseInt(e,10);if(isNaN(a)||a<0||a>180)return x("請輸入 0～180 之間的有效分數","amber");!function(){const e=i.x01;e.undoStack.push(JSON.stringify({remaining:e.remaining,history:e.history,currentTurnDarts:e.currentTurnDarts,turnStartRemaining:e.turnStartRemaining,isFinished:e.isFinished,lock80:e.lock80,calcBuffer:e.calcBuffer}))}();const r=n.remaining-a,l=n.history.length+1;if(r<0||1===r&&"open"!==n.outRule)n.history.push({roundNum:l,score:0,remAfter:n.remaining,dartsCount:3,label:`BUST (${a})`,isBust:!0,isFinish:!1}),x(`💥 BUST 爆鏢！分數維持 ${n.remaining}`,"rose");else if(0===r)n.remaining=0,n.isFinished=!0,n.history.push({roundNum:l,score:a,remAfter:0,dartsCount:t,label:`FINISH ${a} (${t}鏢)`,isBust:!1,isFinish:!0}),$(),x(`🏆 漂亮結鏢！${l} 回合（收尾 ${t} 鏢）完賽！`,"emerald");else{n.remaining=r,n.turnStartRemaining=r,n.history.push({roundNum:l,score:a,remAfter:r,dartsCount:3,label:`${a}`,isBust:!1,isFinish:!1});const e=n.lock80.locked;$(),!e&&n.lock80.locked&&"dl80"===i.ratingSystem&&x(`🔒 已達 80% 門檻！STATS 鎖定於 R${l} (PPR ${n.lock80.ppr.toFixed(2)})`,"emerald")}!n.isFinished&&n.history.length>=n.maxRounds&&(n.isFinished=!0,x(`已達最大回合數 (${n.maxRounds} 局)，剩餘 ${n.remaining} 分`,"amber")),n.calcBuffer="",B()}function B(){const e=i.x01,t=i.ratingSystem,n=function(){const e=i.x01,t=e.gameType-e.remaining,n=e.history.reduce((e,t)=>e+t.dartsCount,0)+e.currentTurnDarts.length,a=n>0?t/n:0,r=3*a;return"dl80"===i.ratingSystem&&e.lock80.locked?{ppr:e.lock80.ppr,ppd:e.lock80.ppd,totalDarts:n,isLocked:!0}:{ppr:r,ppd:a,totalDarts:n,isLocked:!1}}(),a=Math.min(e.maxRounds,e.history.length+1);var r;document.getElementById("x01-game-label").textContent=`${e.gameType} · ${r=e.outRule,"open"===r?"OPEN OUT":"master"===r?"MASTER OUT":"DOUBLE OUT"} · ${"fat"===e.bullRule?"FAT":"SPLIT"}`,document.getElementById("x01-round-status").textContent=e.isFinished?`完賽 (${e.history.length} 局 · ${n.totalDarts} 鏢)`:`R${a} / ${e.maxRounds} · ${n.totalDarts} 鏢`,document.getElementById("x01-remaining").textContent=e.remaining,document.getElementById("x01-sbull-pts").textContent="fat"===e.bullRule?"(50)":"(25)";const l=document.getElementById("x01-status-msg");0===e.remaining?l.innerHTML='<span class="text-neonGreen font-black">🏆 GAME SHOT！完美結鏢！</span>':e.isFinished?l.innerHTML=`<span class="text-brightAmber">回合結束，剩餘 ${e.remaining} 分</span>`:l.textContent=e.currentTurnDarts.length>0?`本回合已投 ${e.currentTurnDarts.length} / 3 鏢`:"比賽進行中";const o=document.getElementById("x01-lock80-bar"),s=document.getElementById("x01-lock80-text"),d=document.getElementById("x01-lock80-badge"),c=h(e.gameType);if("dl80"===t)if(o.classList.remove("hidden"),e.lock80.locked)o.className="mb-3 rounded-xl px-3 py-2 border text-[11px] font-bold flex items-center justify-between gap-2 bg-emerald-500/12 border-emerald-500/45 text-emerald-200",s.textContent=`🔒 80% 已鎖定 @ R${e.lock80.round}（後續結鏢失誤不降 STATS）`,d.className="px-2 py-0.5 rounded-md bg-emerald-500/25 text-emerald-200 text-[10px] font-black",d.textContent="LOCKED";else{const t=e.gameType-c,n=Math.max(0,e.gameType-e.remaining),a=Math.min(99,Math.floor(n/t*100));o.className="mb-3 rounded-xl px-3 py-2 border text-[11px] font-bold flex items-center justify-between gap-2 bg-bgDeep/90 border-slate-800 text-slate-300",s.textContent=`⏳ 80% 鎖定門檻：剩餘 ≤ ${c} 分`,d.className="px-2 py-0.5 rounded-md bg-slate-800 text-elecCyan text-[10px] font-extrabold tabular-nums",d.textContent=`進度 ${a}%`}else o.classList.add("hidden");const b=document.getElementById("x01-primary-stat-label"),x=document.getElementById("x01-sys-tag"),m=document.getElementById("x01-primary-stat-val"),p=document.getElementById("x01-secondary-stat-val");"phoenix"===t?(b.textContent="PHOENIX PPD",x.textContent="100%",m.textContent=n.ppd.toFixed(2),p.textContent=`PPR ${n.ppr.toFixed(2)}`):(b.textContent="dl80"===t?"DL 80% PPR":"DL 100% PPR",x.textContent="dl80"===t?n.isLocked?"🔒80%":"80%":"100%",m.textContent=n.ppr.toFixed(2),p.textContent=`PPD ${n.ppd.toFixed(2)}`);const g=n.totalDarts>0?u(n.ppr,n.ppd,0,"01"):null,y=document.getElementById("x01-rating-val"),f=document.getElementById("x01-flight-badge");g?(y.textContent=g.rtText,f.textContent=g.badge.label,f.className=`text-[10px] font-black px-2 py-0.5 rounded-md ${g.badge.cls}`):(y.textContent="--",f.textContent="--",f.className="text-[10px] font-black px-2 py-0.5 rounded-md bg-slate-800 text-slate-400");const $=e.currentTurnDarts.reduce((e,t)=>e+t.val,0);document.getElementById("x01-turn-subtotal").textContent=`小計：${$}`;for(let t=0;t<3;t++){const n=document.getElementById(`x01-dart-slot-${t}`),a=e.currentTurnDarts[t];a?(n.className="tap-btn-sm rounded-xl bg-cyan-500/20 border border-elecCyan py-2 text-center text-xs font-black text-cyan-200 tabular-nums",n.textContent=`${a.label} (${a.val})`):(n.className="tap-btn-sm rounded-xl bg-cardDark border border-slate-700 py-2 text-center text-xs font-extrabold text-slate-500",n.textContent=0===t?"1st":1===t?"2nd":"3rd")}const C=3-e.currentTurnDarts.length,B="double"===e.outRule?170:180,I=document.getElementById("x01-checkout-card"),E=document.getElementById("x01-checkout-badge"),T=document.getElementById("x01-checkout-body"),D=k(e.remaining,e.outRule,C,e.bullRule);if(0===e.remaining)I.className="bg-emerald-500/12 rounded-2xl border border-emerald-500/45 p-4 space-y-2",E.className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300",E.textContent="FINISH",T.innerHTML=`<div class="text-emerald-200 font-bold">🎉 完美結鏢！最終 ${"phoenix"===t?`PPD ${n.ppd.toFixed(2)}`:`PPR ${n.ppr.toFixed(2)}`} (${g?`${g.rtText} · ${g.badge.label}`:"--"})。</div>`;else if(e.remaining>B)I.className="bg-cardDark rounded-2xl border border-slate-800/90 p-4 space-y-2",E.className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400",E.textContent="搶分階段",T.textContent=`剩餘 ${e.remaining} 分（未進入 ≤ ${B} 結鏢圈），專注穩定 ${"fat"===e.bullRule?"BULL":"T20"} 拉低分數！`;else if(D.length>0){I.className="bg-gradient-to-br from-cyan-950/60 to-cardDark rounded-2xl border border-elecCyan/60 p-4 space-y-2.5 shadow-lg shadow-cyan-500/10",E.className="text-[10px] font-black px-2 py-0.5 rounded-full bg-elecCyan text-slate-950",E.textContent=`剩 ${C} 鏢 · 可 ${D[0].length} 鏢結`;const e=D[0].map(e=>`<span class="px-2.5 py-1 rounded-lg bg-elecCyan text-slate-950 font-black text-sm tabular-nums">${e}</span>`).join('<span class="text-elecCyan font-black">➔</span>'),t=D[1]?`<div class="text-[11px] text-slate-400 pt-1">備選路線：<span class="text-amber-300 font-bold">${D[1].join(" ➔ ")}</span></div>`:"";T.innerHTML=`<div class="flex items-center flex-wrap gap-2">${e}</div>${t}`}else I.className="bg-amber-500/10 rounded-2xl border border-amber-500/40 p-4 space-y-2",E.className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300",E.textContent="做球建議",T.innerHTML=`<div class="text-amber-200 font-bold">⚠️ ${e.remaining} 分在剩 ${C} 鏢下無法直接結鏢，建議做球留 ${"double"===e.outRule?"D20 (40) / D16 (32)":"BULL (50) / T20 (60)"}！</div>`;const L=document.getElementById("x01-oneclick-checkout");if((!e.isFinished&&0===e.currentTurnDarts.length&&e.remaining>0&&e.remaining<=B?k(e.remaining,e.outRule,3,e.bullRule):[]).length>0){L.classList.remove("hidden"),document.getElementById("x01-oneclick-score").textContent=`直接結鏢 ${e.remaining} 分`;const t=k(e.remaining,e.outRule,1,e.bullRule).length>0,n=k(e.remaining,e.outRule,2,e.bullRule).length>0;document.getElementById("x01-fin-1").disabled=!t,document.getElementById("x01-fin-2").disabled=!n,document.getElementById("x01-fin-3").disabled=!1}else L.classList.add("hidden");v(),document.getElementById("x01-history-count").textContent=`${e.history.length} 回合`;const R=document.getElementById("x01-history-list");0===e.history.length?R.innerHTML='<span class="text-xs text-slate-500">尚未投擲任何回合</span>':R.innerHTML=e.history.map(e=>`<span class="px-2.5 py-1 rounded-lg border text-xs font-bold tabular-nums ${e.isFinish?"bg-emerald-500/20 border-emerald-500/50 text-emerald-300":e.isBust?"bg-red-500/20 border-red-500/50 text-red-300":"bg-bgDeep border-slate-700 text-slate-200"}">R${e.roundNum}: ${e.label} → ${e.remAfter}</span>`).join("")}function I(){document.getElementById("x01-type-pills").innerHTML=[301,501,701].map(e=>`\n        <button type="button" onclick="setX01GameType(${e})"\n          class="tap-btn-sm px-3 py-1 rounded-xl text-xs font-black tabular-nums ${i.x01.gameType===e?"bg-brightAmber text-slate-950 shadow-md shadow-amber-500/20":"bg-bgDeep text-slate-400 border border-slate-800 hover:text-slate-200"}">${e}</button>\n      `).join(""),document.getElementById("x01-rule-pills").innerHTML=[{id:"open",label:"Open Out"},{id:"master",label:"Master Out"},{id:"double",label:"Double Out"}].map(e=>`\n        <button type="button" onclick="setX01OutRule('${e.id}')"\n          class="tap-btn-sm px-2.5 py-1 rounded-xl text-[11px] font-extrabold ${i.x01.outRule===e.id?"bg-elecCyan text-slate-950 shadow-md shadow-cyan-500/20":"bg-bgDeep text-slate-400 border border-slate-800 hover:text-slate-200"}">${e.label}</button>\n      `).join(""),document.getElementById("x01-bull-pills").innerHTML=[{id:"fat",label:"Fat Bull (50/50)"},{id:"split",label:"Split Bull (25/50)"}].map(e=>`\n        <button type="button" onclick="setX01BullRule('${e.id}')"\n          class="tap-btn-sm px-2.5 py-1 rounded-xl text-[11px] font-extrabold ${i.x01.bullRule===e.id?"bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20":"bg-bgDeep text-slate-400 border border-slate-800 hover:text-slate-200"}">${e.label}</button>\n      `).join(""),function(){document.getElementById("x01-hotkeys-grid").innerHTML=f.map(e=>`\n        <button type="button" onclick="enterX01RoundScore(${e.val}, 3)"\n          class="tap-btn rounded-xl border py-1.5 flex flex-col items-center justify-center leading-none hover:brightness-110 ${e.style}">\n          <span class="text-sm sm:text-base font-black tabular-nums">${e.val}</span>\n          ${e.sub?`<span class="text-[9px] font-bold mt-0.5 opacity-85">${e.sub}</span>`:""}\n        </button>\n      `).join("");const e=[];for(let t=20;t>=1;t--)e.push(t);document.getElementById("x01-dart-numbers").innerHTML=e.map(e=>`\n        <button type="button" onclick="throwX01Number(${e})"\n          class="tap-btn h-12 rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700/90 text-white font-black text-base tabular-nums">\n          ${e}\n        </button>\n      `).join("")}(),B()}function E(e){return i.cr.targets.reduce((t,n)=>t+Math.min(3,e.marks[n]),0)}function T(e){const t=i.cr;return"1p"!==t.mode&&t.players[0].marks[e]>=3&&t.players[1].marks[e]>=3}function D(e,t){return e<=0?'<span class="text-slate-600 text-base font-bold">·</span>':1===e?'<span class="text-elecCyan text-xl font-black leading-none">/</span>':2===e?'<span class="text-brightAmber text-xl font-black leading-none">X</span>':`<span class="${t?"text-slate-500":"text-neonGreen"} text-xl font-black leading-none">⊗</span>`}function L(){const e=i.cr,t=i.ratingSystem,n=document.getElementById("cr-mode-1p"),a=document.getElementById("cr-mode-2p");"1p"===e.mode?(n.className="tap-btn-sm rounded-xl text-xs font-black bg-elecCyan text-slate-950",a.className="tap-btn-sm rounded-xl text-xs font-black bg-bgDeep text-slate-400 border border-slate-800"):(a.className="tap-btn-sm rounded-xl text-xs font-black bg-elecCyan text-slate-950",n.className="tap-btn-sm rounded-xl text-xs font-black bg-bgDeep text-slate-400 border border-slate-800");const r=document.getElementById("cr-players-header"),l="1p"===e.mode?[e.players[0]]:e.players;r.className="1p"===e.mode?"grid grid-cols-1 gap-2.5":"grid grid-cols-2 gap-2.5",r.innerHTML=l.map((n,a)=>{const r=e.activePlayer===a&&null===e.winner,l=e.winner===a,o=function(e){return"dl80"===i.ratingSystem&&e.lock80.locked?e.lock80.mpr:function(e){return 0===e.totalDarts?0:e.totalMarks/e.totalDarts*3}(e)}(n),s=E(n),d=n.totalDarts>0?u(0,0,o,"cricket"):null,c="dl80"===t?n.lock80.locked?`<div class="mt-2 px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">🔒 80% 已鎖定 @ R${n.lock80.round}</div>`:`<div class="mt-2 text-[10px] font-semibold text-slate-400">陣地進度：${s} / 21 格 (滿 17 格鎖定)</div>`:"";return`\n          <div class="rounded-2xl p-3.5 border transition-all ${l?"bg-emerald-500/15 border-emerald-400":r?"bg-cardDark border-elecCyan shadow-lg shadow-cyan-500/10":"bg-cardDark/70 border-slate-800 opacity-75"}">\n            <div class="flex items-center justify-between gap-1">\n              <span class="text-[11px] font-black tracking-wider ${r?"text-elecCyan":"text-slate-400"}">\n                ${l?"🏆 ":r?"● ":""}${n.name}\n              </span>\n              ${d?`<span class="text-[10px] font-black px-1.5 py-0.5 rounded ${d.badge.cls}">${d.badge.label} · ${d.rtText}</span>`:'<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-bgDeep text-slate-500">--</span>'}\n            </div>\n            <div class="flex items-baseline justify-between mt-2">\n              <span class="text-3xl md:text-4xl font-black text-white tabular-nums leading-none">${n.score}</span>\n              <div class="text-right">\n                <div class="text-[10px] text-slate-400 font-semibold">${"dl80"===t?"80% MPR":"MPR"}</div>\n                <div class="text-lg font-black text-brightAmber tabular-nums leading-tight">${o.toFixed(2)}</div>\n              </div>\n            </div>\n            ${c}\n          </div>\n        `}).join(""),document.getElementById("cr-round-label").textContent=`Round ${e.round}`,document.getElementById("cr-turn-darts-label").textContent=`本回合已投 ${e.currentTurnDarts.length} / 3 鏢`,document.getElementById("cr-active-player-pill").textContent=null!==e.winner?`${e.players[e.winner].name} 勝出`:`${e.players[e.activePlayer].name} 回合`,document.getElementById("cr-scoreboard-rows").innerHTML=e.targets.map(t=>{const n=T(t),a=25===t?"BULL":t,r=e.players[0].marks[t],l=e.players[1].marks[t];return"1p"===e.mode?`\n            <div class="px-4 py-2.5 flex items-center justify-between ${r>=3?"bg-emerald-500/5":""}">\n              <span class="w-16 text-base font-black tabular-nums ${25===t?"text-alertRed":"text-white"}">${a}</span>\n              <div class="flex-1 flex items-center justify-center">${D(r,!1)}</div>\n              <span class="w-16 text-right text-xs font-bold tabular-nums ${r>=3?"text-neonGreen":"text-slate-500"}">\n                ${r>=3?"CLOSED":`${r} / 3`}\n              </span>\n            </div>\n          `:`\n            <div class="px-4 py-2.5 grid grid-cols-3 items-center ${n?"bg-bgDeep/80 opacity-45":""}">\n              <div class="flex items-center justify-start pl-3">${D(r,n)}</div>\n              <div class="text-center font-black text-base tabular-nums ${n?"line-through text-slate-500":25===t?"text-alertRed":"text-white"}">${a}</div>\n              <div class="flex items-center justify-end pr-3">${D(l,n)}</div>\n            </div>\n          `}).join("");for(let t=0;t<3;t++){const n=document.getElementById(`cr-dart-slot-${t}`),a=e.currentTurnDarts[t];a?(n.className="rounded-lg bg-cyan-500/20 border border-elecCyan py-2 text-center text-xs font-black text-cyan-200",n.textContent=a.label):(n.className="rounded-lg bg-cardDark border border-slate-700 py-2 text-center text-xs font-extrabold text-slate-500",n.textContent=0===t?"1st":1===t?"2nd":"3rd")}document.getElementById("cr-keypad-rows").innerHTML=e.targets.map(e=>{const t=25===e;return`\n          <div class="grid grid-cols-12 gap-2 items-center ${T(e)?"opacity-35 pointer-events-none":""}">\n            <div class="col-span-3 text-center font-black text-sm tabular-nums py-2.5 rounded-xl bg-bgDeep border border-slate-800 ${t?"text-alertRed":"text-white"}">\n              ${25===e?"BULL":e}\n            </div>\n            <button type="button" onclick="hitCricketTarget(${e}, 1)" class="tap-btn ${t?"col-span-4":"col-span-3"} rounded-xl bg-bgDeep hover:bg-cardElevated border border-slate-700 text-elecCyan font-black text-xs">\n              +1 <span class="opacity-65 font-semibold">${t?"SB":"S"}</span>\n            </button>\n            <button type="button" onclick="hitCricketTarget(${e}, 2)" class="tap-btn ${t?"col-span-5":"col-span-3"} rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/45 text-amber-300 font-black text-xs">\n              +2 <span class="opacity-75 font-semibold">${t?"DB":"D"}</span>\n            </button>\n            ${t?"":`\n              <button type="button" onclick="hitCricketTarget(${e}, 3)" class="tap-btn col-span-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/45 text-red-300 font-black text-xs">\n                +3 <span class="opacity-75 font-semibold">T</span>\n              </button>\n            `}\n          </div>\n        `}).join("");const o=document.getElementById("cr-tactical-text");if(null!==e.winner)o.textContent=`🏆 比賽結束！${e.players[e.winner].name} 贏得勝利，可點擊「重開一局」繼續對決。`;else if("1p"===e.mode){const t=e.targets.filter(t=>e.players[0].marks[t]<3).map(e=>25===e?"BULL":e);o.textContent=t.length>0?`單人練習：還剩 [${t.join(", ")}] 待關門（目前已推進 ${E(e.players[0])}/21 格）`:"全部陣地已關門！"}else{const t=e.players[e.activePlayer],n=e.players[0===e.activePlayer?1:0],a=t.score-n.score,r=e.targets.filter(e=>n.marks[e]>=3&&t.marks[e]<3),l=e.targets.filter(e=>t.marks[e]>=3&&n.marks[e]<3);a<0?l.length>0?o.textContent=`落後 ${Math.abs(a)} 分：優先在已開的 ${25===l[0]?"BULL":l[0]} 補分超車！`:r.length>0?o.textContent=`落後 ${Math.abs(a)} 分且無得分陣地：搶開高位或先關對手的 ${25===r[0]?"BULL":r[0]} 止血！`:o.textContent=`落後 ${Math.abs(a)} 分：搶下最大未開數字建立反攻陣地！`:a>0?r.length>0?o.textContent=`領先 ${a} 分：優先關掉對手已開的 ${25===r[0]?"BULL":r[0]}，封鎖反攻！`:o.textContent=`領先 ${a} 分且局勢佔優：依序關閉剩餘陣地即可鎖定勝局！`:o.textContent=`目前平手 (${t.score} 分)：優先搶佔高位陣地（20 / 19）掌握主導權！`}}window.addEventListener("DOMContentLoaded",()=>{document.getElementById("cu-target-pills").innerHTML=m.map(e=>`\n          <button type="button" onclick="setCuTarget(${e})"\n            class="tap-btn-sm px-3 py-1 rounded-xl text-xs font-black tabular-nums ${i.cu.target===e?"bg-elecCyan text-slate-950 shadow-md shadow-cyan-500/20":"bg-bgDeep text-slate-400 border border-slate-800 hover:text-slate-200"}">${e}</button>\n        `).join(""),document.getElementById("cu-quick-grid").innerHTML=p.map(e=>`\n        <button type="button" onclick="enterCountUpScore(${e.val})"\n          class="tap-btn h-14 rounded-xl border flex flex-col items-center justify-center leading-none hover:brightness-110 ${e.style}">\n          <span class="text-lg font-black tabular-nums">${e.val}</span>\n          ${e.sub?`<span class="text-[9px] font-bold tracking-tight mt-1 opacity-85">${e.sub}</span>`:""}\n        </button>\n      `).join(""),g(),y(),I(),L(),function(){!function(){const t=document.getElementById("dash-lang-switch");t&&(t.innerHTML=Object.entries(e).map(([e,t])=>`<button type="button" onclick="setDashLang('${e}')" class="px-2 py-1 rounded-lg text-[11px] font-black transition-all ${e===n?"bg-elecCyan text-slate-950":"text-slate-400 hover:text-white"}">${t}</button>`).join(""))}(),document.querySelectorAll("[data-i18n]").forEach(e=>{const n=e.getAttribute("data-i18n");t[n]&&(e.textContent=a(n))});const r=document.getElementById("cmodal-search");r&&(r.placeholder=a("cmodal.search"));const l=document.getElementById("cmodal-tab-double"),o=document.getElementById("cmodal-tab-open");l&&(l.textContent=a("cmodal.double")),o&&(o.textContent=a("cmodal.open"));const s=document.querySelector("#mnav-x01 span:nth-child(2)");s&&(s.textContent=a("tab.x01")),document.title="DARTS "+a("brand.sub");const d=document.getElementById("header-subtitle");d&&void 0!==i&&("countup"===i.activeTab?d.textContent="Count-Up":"x01"===i.activeTab?d.textContent=String(i.x01.gameType):d.textContent="Cricket")}(),document.getElementById("cu-custom-input").addEventListener("keydown",e=>{"Enter"===e.key&&(e.preventDefault(),function(){const e=document.getElementById("cu-custom-input");if(""===e.value)return x("請先輸入分數 (0–180)","amber");!function(e){const t=parseInt(e,10);if(isNaN(t)||t<0||t>180)return void x("請輸入 0～180 之間的有效分數","amber");i.cu.undoStack.push({rounds:[...i.cu.rounds],activeIdx:i.cu.activeIdx});const n=null===i.cu.rounds[i.cu.activeIdx];i.cu.rounds[i.cu.activeIdx]=t,document.getElementById("cu-custom-input").value="";const a=i.cu.rounds.findIndex((e,t)=>t>i.cu.activeIdx&&null===e);if(-1!==a)i.cu.activeIdx=a;else{const e=i.cu.rounds.findIndex(e=>null===e);-1!==e?i.cu.activeIdx=e:i.cu.activeIdx<7&&(i.cu.activeIdx+=1)}if(g(),y(),8===i.cu.rounds.filter(e=>null!==e).length&&n){const e=i.cu.rounds.reduce((e,t)=>e+t,0);e>=i.cu.target?x(`🏆 完賽 ${e} 分！成功突破 ${i.cu.target} 目標！`,"emerald"):x(`完賽結算 ${e} 分（差目標 ${i.cu.target-e} 分）`,"cyan")}}(e.value)}())}),document.addEventListener("keydown",e=>{"x01"===i.activeTab&&"round"===i.x01.inputMode&&(document.activeElement&&["INPUT","TEXTAREA"].includes(document.activeElement.tagName)||document.getElementById("rating-modal").classList.contains("hidden")&&document.getElementById("confirm-modal").classList.contains("hidden")&&(e.key>="0"&&e.key<="9"?(e.preventDefault(),function(e){if(i.x01.isFinished)return x("本局已結束，請點擊「重開新局」","amber");const t=i.x01.calcBuffer+e;if(t.length>3)return;const n=parseInt(t,10);n>180?x("單局最高分數為 180","amber"):(i.x01.calcBuffer=String(n),v())}(e.key)):"Backspace"===e.key?(e.preventDefault(),i.x01.calcBuffer=i.x01.calcBuffer.slice(0,-1),v()):"Enter"===e.key&&(e.preventDefault(),function(){if(""===i.x01.calcBuffer)return void x("請輸入分數或直接點選上方熱鍵","amber");const e=parseInt(i.x01.calcBuffer,10);i.x01.calcBuffer="",C(e,3)}())))})});</script>
+</body>
+</html>
