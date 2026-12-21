@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<!-- 版權所有 © 2026 葉信男 YEH HSIN NAN．保留一切權利 / Copyright © 2026 YEH HSIN NAN. All Rights Reserved. -->
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <title>DARTS 鏢友官方最高等級紀錄</title>
+  <meta name="description" content="純本機瀏覽器儲存的 DARTS 鏢友官方最高等級紀錄工具，支援自訂分類、搜尋排序、一鍵更新與備份還原。資料僅存於個人裝置，不上傳伺服器。" />
+  <meta name="robots" content="noindex, nofollow, noai, noimageai" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="assets/analytics.js"></script>
+  <link rel="stylesheet" href="assets/site.css" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --card-2: #182235;
+      --border: #1e293b;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      font-size: 14px; min-height: 100vh;
+    }
+    .page-wrap { max-width: 1152px; margin: 0 auto; padding: 14px 16px 36px; }
+
+        .top-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+      padding-bottom: 14px; margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-link {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: inherit;
+    }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(34,211,238,.24), rgba(245,158,11,.15), rgba(16,185,129,.2));
+      border: 1px solid rgba(34,211,238,.45);
+      display: flex; align-items: center; justify-content: center; font-size: 19px;
+    }
+    .brand-title { font-size: 16px; font-weight: 900; color: #fff; line-height: 1.2; }
+    .brand-title span { color: var(--cyan); }
+    .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .nav-pill {
+      height: 36px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid #334155; background: var(--card);
+      color: #e2e8f0; font-size: 12px; font-weight: 800;
+      text-decoration: none; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px; transition: .15s;
+    }
+    .nav-pill:hover { border-color: var(--cyan); color: var(--cyan); }
+    .nav-pill.locked { border-color: rgba(245,158,11,.55); color: #fcd34d; background: rgba(245,158,11,.12); }
+
+        .tabs-bar {
+      display: flex; align-items: center; gap: 8px;
+      overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex-shrink: 0; height: 38px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--muted); font-weight: 800; font-size: 13px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: .15s;
+    }
+    .tab-btn.active {
+      background: rgba(34,211,238,.16); border-color: rgba(34,211,238,.55); color: var(--cyan);
+    }
+    .tab-count {
+      padding: 1px 6px; border-radius: 999px;
+      background: rgba(255,255,255,.08); font-size: 12px;
+    }
+    .tab-add {
+      flex-shrink: 0; height: 38px; padding: 0 12px; border-radius: 12px;
+      border: 1px dashed #334155; background: transparent;
+      color: var(--muted); font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .tab-add:hover { border-color: var(--cyan); color: var(--cyan); }
+
+        .toolbar {
+      display: grid; grid-template-columns: 1fr auto auto auto;
+      gap: 8px; margin-bottom: 12px;
+    }
+    @media (max-width: 720px) {
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .search-input { grid-column: 1 / -1; }
+    }
+    .search-input {
+      height: 42px; padding: 0 14px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); font-size: 14px; outline: none;
+    }
+    .search-input:focus { border-color: var(--cyan); }
+    .btn {
+      height: 42px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-weight: 800; font-size: 13px;
+      cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; transition: .15s; text-decoration: none;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--cyan); color: #090d16; border-color: var(--cyan); }
+    .btn-green { background: rgba(16,185,129,.16); color: #34d399; border-color: rgba(16,185,129,.45); }
+    .btn-danger { background: rgba(239,68,68,.14); color: #fca5a5; border-color: rgba(239,68,68,.4); }
+
+        .meta-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+      font-size: 12px; color: var(--muted);
+    }
+    .meta-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .chip-btn {
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px; padding: 5px 10px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chip-btn:hover { color: var(--text); border-color: var(--cyan); }
+
+        .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; transition: border-color .15s;
+    }
+    .card:hover { border-color: rgba(34,211,238,.42); }
+    .card-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .rank {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900; color: var(--muted); flex-shrink: 0;
+    }
+    .rank.top1 { background: rgba(245,158,11,.2); border-color: rgba(245,158,11,.6); color: #fbbf24; }
+    .rank.top2 { background: rgba(148,163,184,.2); border-color: rgba(148,163,184,.5); color: #e2e8f0; }
+    .rank.top3 { background: rgba(217,119,6,.2); border-color: rgba(217,119,6,.5); color: #f59e0b; }
+    .info { min-width: 0; }
+    .name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .name { font-size: 15px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .flight {
+      font-size: 12px; font-weight: 900; padding: 1px 6px; border-radius: 6px;
+      border: 1px solid transparent; line-height: 1.3;
+    }
+    .f-SA { background: rgba(245,158,11,.18); color: #fcd34d; border-color: rgba(245,158,11,.5); }
+    .f-AA { background: rgba(244,63,94,.18); color: #fda4af; border-color: rgba(244,63,94,.5); }
+    .f-A  { background: rgba(34,211,238,.18); color: #22d3ee; border-color: rgba(34,211,238,.5); }
+    .f-BB { background: rgba(16,185,129,.18); color: #6ee7b7; border-color: rgba(16,185,129,.5); }
+    .f-B  { background: rgba(59,130,246,.18); color: #93c5fd; border-color: rgba(59,130,246,.5); }
+    .f-CC { background: rgba(168,85,247,.18); color: #d8b4fe; border-color: rgba(168,85,247,.5); }
+    .f-C  { background: rgba(100,116,139,.25); color: #cbd5e1; border-color: rgba(100,116,139,.5); }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    .card-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .rt-box { text-align: right; font-variant-numeric: tabular-nums; }
+    .rt-val { font-size: 20px; font-weight: 900; color: var(--cyan); line-height: 1.1; }
+    .rt-diff { font-size: 12px; font-weight: 700; margin-top: 2px; }
+    .diff-up { color: var(--green); }
+    .diff-down { color: var(--red); }
+    .diff-same { color: var(--muted); }
+
+    .mini-btn {
+      height: 34px; padding: 0 10px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border);
+      color: #cbd5e1; cursor: pointer; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .mini-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+
+    .empty-box {
+      grid-column: 1 / -1; text-align: center;
+      background: var(--card); border: 1px dashed #334155;
+      border-radius: 16px; padding: 36px 16px; color: var(--muted);
+    }
+    .empty-box p { margin: 6px 0 14px; font-size: 13px; line-height: 1.6; }
+
+        .lock-screen {
+      position: fixed; inset: 0; z-index: 200;
+      background: #090d16;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-screen.show { display: flex; }
+    .lock-card {
+      width: 100%; max-width: 340px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 18px; padding: 24px 20px;
+      text-align: center;
+    }
+    .lock-card h2 { margin: 8px 0 6px; font-size: 18px; font-weight: 900; }
+    .lock-card p { margin: 0 0 16px; font-size: 12px; color: var(--muted); }
+
+        .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.78);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 120;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 420px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal h2 { margin: 0 0 12px; font-size: 16px; font-weight: 900; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    .field input, .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border);
+      color: #fff; font-size: 14px; outline: none; font-family: inherit;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--cyan); }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .helper-row {
+      display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .helper-row .btn { flex: 1; height: 38px; font-size: 12px; }
+
+        .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--card-2); border: 1px solid rgba(34,211,238,.55);
+      color: #e0f2fe; padding: 10px 18px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; z-index: 250;
+      box-shadow: 0 10px 30px rgba(0,0,0,.5); display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+    <div id="lock-screen" class="lock-screen">
+    <div class="lock-card">
+      <div style="font-size:32px;">🔒</div>
+      <h2>私人名單已鎖定</h2>
+      <p>請輸入你設定的私人密語以檢視本機紀錄</p>
+      <div class="field">
+        <input id="unlock-input" type="password" placeholder="輸入私人密語" onkeydown="if(event.key==='Enter')tryUnlock()" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="tryUnlock()">解鎖進入</button>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <header class="top-header">
+      <a class="brand-link" href="https://hsinnan64.github.io/">
+        <div class="brand-badge">🏆</div>
+        <div>
+          <div class="brand-title">DARTS <span>鏢友最高等級</span></div>
+          <div class="brand-sub">純本機私人儲存 · 資料不上傳任何伺服器</div>
+        </div>
+      </a>
+      <div class="header-actions">
+        <a class="nav-pill" href="index.html">投擲骨架分析</a>
+        <a class="nav-pill" href="dashboard.html">實戰戰術儀表板</a>
+        <button id="btn-pin" class="nav-pill" onclick="openPinModal()">🔓 設密碼鎖</button>
+      </div>
+    </header>
+
+        <div id="tabs-bar" class="tabs-bar"></div>
+
+        <div class="toolbar">
+      <input id="search" class="search-input" type="text" placeholder="搜尋姓名或會員編號…" oninput="renderList()" />
+      <button class="btn btn-primary" onclick="openPlayerModal()">＋ 新增鏢友</button>
+      <button class="btn btn-green" onclick="openBatchModal()">📋 批次貼上匯入</button>
+      <button class="btn" onclick="openBackupModal()">💾 備份 / 還原</button>
+    </div>
+
+        <div class="meta-bar">
+      <span id="meta-info"></span>
+      <div class="meta-actions">
+        <button id="sort-btn" class="chip-btn" onclick="toggleSort()">排序：等級 高→低</button>
+        <button class="chip-btn" onclick="renameCurrentCategory()">✏️ 改分類名</button>
+        <button class="chip-btn" onclick="deleteCurrentCategory()">🗑️ 刪此分類</button>
+      </div>
+    </div>
+
+        <main id="list" class="grid"></main>
+
+    <div id="site-footer" style="margin-top:28px;"></div>
+  </div>
+
+    <div id="player-modal" class="modal-bg" onclick="if(event.target===this)closeModal('player-modal')">
+    <div class="modal">
+      <h2 id="pm-title">新增鏢友</h2>
+      <div class="field">
+        <label>會員編號 (DARTSLIVE Taiwan)</label>
+        <input id="pm-id" type="text" inputmode="numeric" placeholder="例如：42688" />
+      </div>
+      <div class="field">
+        <label>姓名 / 暱稱</label>
+        <input id="pm-name" type="text" placeholder="例如：陳小明" />
+      </div>
+      <div class="helper-row">
+        <button type="button" class="btn" onclick="copyIdAndOpenOfficial()">📋 複製編號並開官方查詢頁 ↗</button>
+      </div>
+      <div class="field">
+        <label>目前最高等級（更新時會自動保留舊等級供比對漲跌）</label>
+        <input id="pm-rating" type="number" step="0.01" inputmode="decimal" placeholder="例如：15.89" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('player-modal')">取消</button>
+        <button class="btn btn-primary" onclick="savePlayer()">儲存</button>
+      </div>
+      <div id="pm-delete-wrap" style="margin-top:10px; display:none;">
+        <button class="btn btn-danger" style="width:100%;" onclick="deleteEditingPlayer()">刪除此位鏢友</button>
+      </div>
+    </div>
+  </div>
+
+    <div id="batch-modal" class="modal-bg" onclick="if(event.target===this)closeModal('batch-modal')">
+    <div class="modal">
+      <h2 id="batch-title">批次貼上匯入</h2>
+      <p style="font-size:12px; color:#94a3b8; margin:0 0 10px; line-height:1.6;">
+        直接從 Google 試算表複製「會員編號、姓名、最高等級」三欄貼到下方即可（支援 Tab 或逗號分隔，重複編號會自動更新等級）。
+      </p>
+      <div class="field">
+        <textarea id="batch-text" rows="8" placeholder="42688	陳柏勳	17.17&#10;43051	陳力揚	15.89"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('batch-modal')">取消</button>
+        <button class="btn btn-primary" onclick="runBatchImport()">匯入此分類</button>
+      </div>
+    </div>
+  </div>
+
+    <div id="backup-modal" class="modal-bg" onclick="if(event.target===this)closeModal('backup-modal')">
+    <div class="modal">
+      <h2>💾 備份與還原（JSON）</h2>
+      <p style="font-size:12px; color:#94a3b8; margin:0 0 12px; line-height:1.6;">
+        資料只存在目前這台裝置的瀏覽器。換手機或電腦同步時，可匯出 JSON 備份檔再到另一台裝置匯入。
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="exportBackup()">⬇️ 下載備份檔</button>
+        <label class="btn btn-green" style="cursor:pointer;">
+          ⬆️ 匯入備份檔
+          <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+        </label>
+      </div>
+      <button class="btn" style="width:100%; margin-top:10px;" onclick="closeModal('backup-modal')">關閉</button>
+    </div>
+  </div>
+
+    <div id="pin-modal" class="modal-bg" onclick="if(event.target===this)closeModal('pin-modal')">
+    <div class="modal">
+      <h2>🔒 本機私人密語設定</h2>
+      <p style="font-size:12px; color:#94a3b8; margin:0 0 12px; line-height:1.6;">
+        設定後每次開啟本頁都需要輸入密語才能看到名單；留空儲存即可取消鎖定。
+      </p>
+      <div class="field">
+        <label>私人密語（數字或英文皆可）</label>
+        <input id="pin-input" type="password" placeholder="留空表示不鎖定" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('pin-modal')">取消</button>
+        <button class="btn btn-primary" onclick="savePin()">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/footer.js"></script>
+  <script>var STORAGE_KEY="darts_private_ratings_v1",PIN_KEY="darts_private_ratings_pin",OFFICIAL_URL="https://www.dltournament.com.tw/ratingcheck/index.php",state=loadState(),currentCatId=state.categories[0]?state.categories[0].id:"",sortDesc=!0,editingPlayerId=null;function defaultState(){return{categories:[{id:"cat_known",name:"認識",players:[]},{id:"cat_tainan",name:"台南",players:[]}]}}function loadState(){try{var e=localStorage.getItem(STORAGE_KEY);if(e){var t=JSON.parse(e);if(t&&Array.isArray(t.categories)&&t.categories.length)return t}}catch(e){}return defaultState()}function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(e){}}function showToast(e){var t=document.getElementById("toast");t.textContent=e,t.classList.add("show"),clearTimeout(t._t),t._t=setTimeout(function(){t.classList.remove("show")},2500)}function getFlight(e){var t=parseFloat(e);if(isNaN(t))return null;var a=Math.floor(t);return a>=16?"SA":a>=13?"AA":a>=10?"A":a>=8?"BB":a>=6?"B":a>=4?"CC":"C"}function getCurrentCat(){return state.categories.find(function(e){return e.id===currentCatId})||state.categories[0]}function renderTabs(){var e=document.getElementById("tabs-bar"),t=state.categories.map(function(e){return'<button class="tab-btn'+(e.id===currentCatId?" active":"")+'" onclick="selectCategory(\''+e.id+"')\">"+escapeHtml(e.name)+'<span class="tab-count">'+e.players.length+"</span></button>"}).join("");t+='<button class="tab-add" onclick="addCategory()">＋ 新增分類</button>',e.innerHTML=t}function selectCategory(e){currentCatId=e,renderTabs(),renderList()}function addCategory(){var e=prompt("請輸入新分類名稱（例如：高雄、比賽對手）：");if(e&&e.trim()){var t={id:"cat_"+Date.now(),name:e.trim(),players:[]};state.categories.push(t),currentCatId=t.id,saveState(),renderTabs(),renderList(),showToast("已新增分類「"+t.name+"」")}}function renameCurrentCategory(){var e=getCurrentCat();if(e){var t=prompt("修改分類名稱：",e.name);t&&t.trim()&&(e.name=t.trim(),saveState(),renderTabs(),renderList())}}function deleteCurrentCategory(){if(state.categories.length<=1)showToast("至少需保留一個分類");else{var e=getCurrentCat();confirm("確定刪除分類「"+e.name+"」及其內 "+e.players.length+" 筆資料？")&&(state.categories=state.categories.filter(function(t){return t.id!==e.id}),currentCatId=state.categories[0].id,saveState(),renderTabs(),renderList(),showToast("已刪除分類「"+e.name+"」"))}}function toggleSort(){sortDesc=!sortDesc,document.getElementById("sort-btn").textContent=sortDesc?"排序：等級 高→低":"排序：等級 低→高",renderList()}function renderList(){var e=getCurrentCat(),t=document.getElementById("list"),a=document.getElementById("meta-info");if(e){var n=(document.getElementById("search").value||"").trim().toLowerCase(),r=e.players.filter(function(e){return!n||-1!==(e.name||"").toLowerCase().indexOf(n)||-1!==(e.memberId||"").toLowerCase().indexOf(n)});r.sort(function(e,t){var a=parseFloat(e.rating),n=parseFloat(t.rating);return isNaN(a)&&isNaN(n)?0:isNaN(a)?1:isNaN(n)?-1:sortDesc?n-a:a-n}),a.textContent="分類："+e.name+" · 顯示 "+r.length+" / "+e.players.length+" 人",r.length?t.innerHTML=r.map(function(e,t){var a=t+1,n=1===a?"top1":2===a?"top2":3===a?"top3":"",r=getFlight(e.rating),i=r?'<span class="flight f-'+r+'">'+r+"</span>":"",o="",s=parseFloat(e.rating),d=parseFloat(e.prevRating);if(!isNaN(s)&&!isNaN(d)){var l=s-d;o=Math.abs(l)<.005?'<div class="rt-diff diff-same">持平</div>':l>0?'<div class="rt-diff diff-up">▲ +'+l.toFixed(2)+"</div>":'<div class="rt-diff diff-down">▼ '+l.toFixed(2)+"</div>"}return'<div class="card"><div class="card-left"><div class="rank '+n+'">'+a+'</div><div class="info"><div class="name-row"><span class="name">'+escapeHtml(e.name)+"</span>"+i+'</div><div class="sub">ID: '+escapeHtml(e.memberId||"--")+(e.updatedAt?" · "+escapeHtml(e.updatedAt):"")+'</div></div></div><div class="card-right"><div class="rt-box"><div class="rt-val">'+escapeHtml(e.rating||"--")+"</div>"+o+'</div><button class="mini-btn" onclick="openPlayerModal(\''+e.uid+"')\">更新</button></div></div>"}).join(""):t.innerHTML='<div class="empty-box"><div style="font-size:28px;">🎯</div><p>「'+escapeHtml(e.name)+'」目前還沒有鏢友資料。<br>可點上方「＋ 新增鏢友」或「📋 批次貼上匯入」直接從試算表貼上名單！</p><button class="btn btn-green" onclick="openBatchModal()">📋 批次貼上匯入</button></div>'}}function openPlayerModal(e){editingPlayerId=e||null;var t=getCurrentCat(),a=document.getElementById("pm-title"),n=document.getElementById("pm-delete-wrap");if(editingPlayerId){var r=t.players.find(function(e){return e.uid===editingPlayerId});if(!r)return;a.textContent="更新「"+r.name+"」最高等級",document.getElementById("pm-id").value=r.memberId||"",document.getElementById("pm-name").value=r.name||"",document.getElementById("pm-rating").value=r.rating||"",n.style.display="block"}else a.textContent="新增鏢友到「"+t.name+"」",document.getElementById("pm-id").value="",document.getElementById("pm-name").value="",document.getElementById("pm-rating").value="",n.style.display="none";document.getElementById("player-modal").classList.add("open")}function copyIdAndOpenOfficial(){var e=document.getElementById("pm-id").value.trim();e&&navigator.clipboard&&navigator.clipboard.writeText(e).then(function(){showToast("已複製會員編號 "+e+"，請至官方頁貼上查詢")}).catch(function(){}),window.open(OFFICIAL_URL,"_blank","noopener")}function savePlayer(){var e=getCurrentCat(),t=document.getElementById("pm-id").value.trim(),a=document.getElementById("pm-name").value.trim(),n=document.getElementById("pm-rating").value.trim();if(a){var r=(new Date).toISOString().slice(0,10);if(editingPlayerId){var i=e.players.find(function(e){return e.uid===editingPlayerId});i&&(i.rating&&n&&i.rating!==n&&(i.prevRating=i.rating),i.memberId=t,i.name=a,i.rating=n,i.updatedAt=r),showToast("已更新「"+a+"」")}else e.players.push({uid:"p_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),memberId:t,name:a,rating:n,prevRating:"",updatedAt:r}),showToast("已新增「"+a+"」");saveState(),closeModal("player-modal"),renderTabs(),renderList()}else showToast("請輸入姓名或暱稱")}function deleteEditingPlayer(){var e=getCurrentCat(),t=e.players.find(function(e){return e.uid===editingPlayerId});t&&confirm("確定刪除「"+t.name+"」？")&&(e.players=e.players.filter(function(e){return e.uid!==editingPlayerId}),saveState(),closeModal("player-modal"),renderTabs(),renderList(),showToast("已刪除「"+t.name+"」"))}function openBatchModal(){var e=getCurrentCat();document.getElementById("batch-title").textContent="批次貼上匯入到「"+e.name+"」",document.getElementById("batch-text").value="",document.getElementById("batch-modal").classList.add("open")}function runBatchImport(){var e=getCurrentCat(),t=document.getElementById("batch-text").value.trim();if(t){var a=t.split(/\r?\n/),n=0,r=0,i=(new Date).toISOString().slice(0,10);a.forEach(function(t){var a=t.trim().split(/\t|,/).map(function(e){return e.trim()});if(!(a.length<2)&&"會員編號"!==a[0]&&"姓名"!==a[1]){var o=a[0],s=a[1],d=a[2]||"",l=a[3]||"",c=o?e.players.find(function(e){return e.memberId===o}):null;c?(c.rating&&d&&c.rating!==d&&(c.prevRating=c.rating),c.name=s||c.name,c.rating=d||c.rating,c.updatedAt=i,r++):(e.players.push({uid:"p_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),memberId:o,name:s,rating:d,prevRating:l,updatedAt:i}),n++)}}),saveState(),closeModal("batch-modal"),renderTabs(),renderList(),showToast("匯入完成：新增 "+n+" 筆、更新 "+r+" 筆")}else showToast("請先貼上資料")}function openBackupModal(){document.getElementById("backup-modal").classList.add("open")}function exportBackup(){var e=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),t=document.createElement("a");t.href=URL.createObjectURL(e),t.download="darts-ratings-backup-"+(new Date).toISOString().slice(0,10)+".json",t.click(),URL.revokeObjectURL(t.href),showToast("已下載 JSON 備份檔")}function importBackup(e){var t=e.target.files&&e.target.files[0];if(t){var a=new FileReader;a.onload=function(){try{var e=JSON.parse(a.result);if(!e||!Array.isArray(e.categories))throw new Error("格式不符");currentCatId=(state=e).categories[0]?state.categories[0].id:"",saveState(),closeModal("backup-modal"),renderTabs(),renderList(),showToast("備份還原成功！")}catch(e){showToast("匯入失敗：檔案格式錯誤")}},a.readAsText(t),e.target.value=""}}function updatePinBtn(){var e=!!localStorage.getItem(PIN_KEY),t=document.getElementById("btn-pin");t.textContent=e?"🔒 已設密碼鎖":"🔓 設密碼鎖",t.className=e?"nav-pill locked":"nav-pill"}function openPinModal(){document.getElementById("pin-input").value="",document.getElementById("pin-modal").classList.add("open")}function savePin(){var e=document.getElementById("pin-input").value.trim();e?(localStorage.setItem(PIN_KEY,e),showToast("已啟用本機密碼鎖")):(localStorage.removeItem(PIN_KEY),showToast("已取消密碼鎖")),updatePinBtn(),closeModal("pin-modal")}function tryUnlock(){var e=localStorage.getItem(PIN_KEY);document.getElementById("unlock-input").value.trim()===e?(document.getElementById("lock-screen").classList.remove("show"),document.getElementById("unlock-input").value=""):showToast("密語不正確")}function closeModal(e){document.getElementById(e).classList.remove("open")}function escapeHtml(e){return String(e||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}updatePinBtn(),localStorage.getItem(PIN_KEY)&&document.getElementById("lock-screen").classList.add("show"),renderTabs(),renderList();</script>
+</body>
+</html>
