@@ -361,10 +361,10 @@
   </div>
 
     <div id="share-modal" class="lock-screen" onclick="if(event.target===this)closeShareModal()">
-    <div class="lock-card" style="max-width:400px;">
+    <div class="lock-card" style="max-width:540px; max-height:88vh; display:flex; flex-direction:column;">
       <h2 style="margin-top:0;">🔗 勾選開放分享的分頁</h2>
-      <p>只有勾選的分頁會出現在分享連結中（唯讀、無更新按鈕）。比賽結束取消勾選，鏢友就看不到。</p>
-      <div id="share-checks" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px; max-height:240px; overflow-y:auto;"></div>
+      <p>打勾控制「全部連結」顯示的分頁；單頁「📋 複製」免打勾即可分享，點「🔄」可單獨作廢該頁舊連結。</p>
+      <div id="share-checks" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px; max-height:55vh; overflow-y:auto;"></div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
         <button class="btn" onclick="closeShareModal()">取消</button>
         <button id="btn-save-share" class="btn btn-primary" onclick="saveShareSettings()">儲存開放設定</button>
